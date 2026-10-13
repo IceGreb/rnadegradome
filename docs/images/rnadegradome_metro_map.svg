@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1880 800" width="1880" height="800" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1880" height="800" fill="#ffffff"/>
+
+  <!-- title -->
+  <text x="30" y="30" font-size="19" font-weight="bold" fill="#1f2328">rnadegradome<tspan dx="8" font-weight="normal" fill="#6b7280" font-size="14">— metro map (Nextflow port of nanoPARE, Schon et al. 2018)</tspan></text>
+
+  <!-- section bands -->
+  <g font-size="13" font-weight="bold" fill="#1f2328">
+    <rect x="140" y="44" width="376" height="28" rx="5" fill="#eef7f1"/><text x="152" y="63">1  Pre-processing</text>
+    <rect x="520" y="44" width="236" height="28" rx="5" fill="#eef3fb"/><text x="532" y="63">2  Alignment</text>
+    <rect x="760" y="44" width="136" height="28" rx="5" fill="#eef7f1"/><text x="772" y="63">3  End counting</text>
+    <rect x="900" y="44" width="326" height="28" rx="5" fill="#eef3fb"/><text x="912" y="63">4  Feature calling</text>
+    <rect x="1230" y="44" width="206" height="28" rx="5" fill="#eef7f1"/><text x="1242" y="63">5  Classification</text>
+    <rect x="1440" y="44" width="116" height="28" rx="5" fill="#eef3fb"/><text x="1452" y="63">6  Masking</text>
+    <rect x="1560" y="44" width="290" height="28" rx="5" fill="#fff" stroke="#e8a33d" stroke-width="1.5" stroke-dasharray="6 4"/><text x="1572" y="63">7  Cleavage analysis<tspan dx="5" font-weight="normal" fill="#b8741a">(optional)</tspan></text>
+  </g>
+  <g font-size="10.5" fill="#6b7280">
+    <text x="152" y="89">original: EndMap</text>
+    <text x="532" y="89">EndMap</text>
+    <text x="772" y="89">EndMap (readmapIO)</text>
+    <text x="912" y="89">EndGraph</text>
+    <text x="1242" y="89">EndClass</text>
+    <text x="1452" y="89">EndMask</text>
+    <text x="1572" y="89">EndCut · runs only if an sRNA FASTA is given</text>
+  </g>
+  <g stroke="#d0d7de" stroke-width="1" stroke-dasharray="3 4">
+    <line x1="518" y1="76" x2="518" y2="590"/><line x1="758" y1="76" x2="758" y2="590"/>
+    <line x1="898" y1="76" x2="898" y2="590"/><line x1="1228" y1="76" x2="1228" y2="590"/>
+    <line x1="1438" y1="76" x2="1438" y2="590"/><line x1="1558" y1="76" x2="1558" y2="590"/>
+  </g>
+
+  <!-- QC line -->
+  <g stroke="#9b59b6" stroke-width="5" fill="none" stroke-linecap="round">
+    <path d="M190 272 V330 H1790"/>
+    <path d="M285 272 V330"/>
+    <path d="M830 272 V330"/>
+  </g>
+  <text x="300" y="350" font-size="10.5" fill="#9b59b6">QC: clip classes, discard reasons,</text>
+  <text x="300" y="363" font-size="10.5" fill="#9b59b6">mapping, masked fraction, mito uG rate</text>
+
+  <!-- reference line -->
+  <g stroke="#8c8c8c" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 500 H1500"/>
+    <path d="M565 500 V272"/>
+    <path d="M960 500 V239"/>
+    <path d="M1060 500 V272"/>
+    <path d="M1160 500 V272"/>
+    <path d="M1380 500 V239"/>
+    <path d="M1500 500 V239"/>
+  </g>
+  <!-- transcriptome → GSTAr (optional branch) -->
+  <path d="M1500 500 H1600 V239" stroke="#8c8c8c" stroke-width="8" fill="none" stroke-linejoin="round" stroke-dasharray="14 8"/>
+
+  <!-- BODY line -->
+  <path d="M92 262 H1160" stroke="#3c78d8" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- 5P line: solid to EndMask output, dashed through optional EndCut -->
+  <path d="M92 230 H1540" stroke="#24b064" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M1556 230 H1800" stroke="#24b064" stroke-width="10" fill="none" stroke-dasharray="14 8"/>
+
+  <!-- sRNA line (optional) -->
+  <path d="M1790 134 H1600 V221" stroke="#e8a33d" stroke-width="8" fill="none" stroke-linejoin="round" stroke-dasharray="14 8"/>
+
+  <!-- file icons -->
+  <g font-size="10" font-weight="bold" text-anchor="middle">
+    <g transform="translate(56 222)"><path d="M0 0 H20 L30 10 V48 H0 Z" fill="#fff" stroke="#1f2328" stroke-width="2"/><path d="M20 0 V10 H30" fill="none" stroke="#1f2328" stroke-width="2"/><text x="15" y="32">fq</text></g>
+    <g transform="translate(56 476)"><path d="M0 0 H20 L30 10 V48 H0 Z" fill="#fff" stroke="#1f2328" stroke-width="2"/><path d="M20 0 V10 H30" fill="none" stroke="#1f2328" stroke-width="2"/><text x="15" y="25">fa</text><text x="15" y="39">gtf</text></g>
+    <g transform="translate(1790 110)"><path d="M0 0 H20 L30 10 V48 H0 Z" fill="#fff" stroke="#1f2328" stroke-width="2" stroke-dasharray="5 3"/><path d="M20 0 V10 H30" fill="none" stroke="#1f2328" stroke-width="2"/><text x="15" y="32">fa</text></g>
+    <g transform="translate(1806 206)"><path d="M0 0 H20 L30 10 V48 H0 Z" fill="#fff" stroke="#1f2328" stroke-width="2" stroke-dasharray="5 3"/><path d="M20 0 V10 H30" fill="none" stroke="#1f2328" stroke-width="2"/><text x="15" y="32">tsv</text></g>
+    <g transform="translate(1796 306)"><path d="M0 0 H20 L30 10 V48 H0 Z" fill="#fff" stroke="#1f2328" stroke-width="2"/><path d="M20 0 V10 H30" fill="none" stroke="#1f2328" stroke-width="2"/><text x="15" y="32">html</text></g>
+    <g transform="translate(1516 376)"><path d="M0 0 H20 L30 10 V48 H0 Z" fill="#fff" stroke="#1f2328" stroke-width="2"/><path d="M20 0 V10 H30" fill="none" stroke="#1f2328" stroke-width="2"/><text x="15" y="25">bed</text><text x="15" y="39">bg</text></g>
+  </g>
+  <!-- EndMask outputs (always produced) -->
+  <path d="M1531 235 V376" stroke="#24b064" stroke-width="5" fill="none"/>
+  <g font-size="11" fill="#1f2328" text-anchor="middle">
+    <text x="71" y="290">FASTQ</text><text x="71" y="303" fill="#6b7280" font-size="10">5P + BODY</text>
+    <text x="71" y="545">genome</text><text x="71" y="558">+ annotation</text>
+    <text x="1826" y="138" text-anchor="start">sRNAs</text>
+    <text x="1821" y="280">cleavage</text><text x="1821" y="293">sites</text>
+    <text x="1811" y="374">MultiQC</text>
+    <text x="1531" y="438">BED +</text><text x="1531" y="451">bedGraph</text>
+  </g>
+
+  <!-- stations -->
+  <g fill="#fff" stroke="#1f2328" stroke-width="2.5">
+    <rect x="180" y="219" width="20" height="54" rx="10"/>
+    <rect x="275" y="219" width="20" height="54" rx="10"/>
+    <circle cx="380" cy="230" r="9"/>
+    <circle cx="470" cy="230" r="9" stroke-dasharray="4 3"/>
+    <rect x="555" y="219" width="20" height="54" rx="10"/>
+    <rect x="635" y="219" width="20" height="54" rx="10"/>
+    <rect x="710" y="219" width="20" height="54" rx="10" stroke-dasharray="4 3"/>
+    <rect x="820" y="219" width="20" height="54" rx="10"/>
+    <circle cx="960" cy="230" r="9" stroke-dasharray="4 3"/>
+    <rect x="1050" y="219" width="20" height="54" rx="10"/>
+    <rect x="1150" y="219" width="20" height="54" rx="10"/>
+    <circle cx="1290" cy="230" r="9"/>
+    <circle cx="1380" cy="230" r="9"/>
+    <circle cx="1500" cy="230" r="9"/>
+    <circle cx="1600" cy="230" r="9" stroke-dasharray="4 3"/>
+    <circle cx="1680" cy="230" r="9" stroke-dasharray="4 3"/>
+    <circle cx="1760" cy="230" r="9" stroke-dasharray="4 3"/>
+    <circle cx="1700" cy="134" r="8" stroke-dasharray="4 3"/>
+    <circle cx="190" cy="500" r="8"/>
+    <circle cx="1160" cy="500" r="8"/>
+    <circle cx="565" cy="500" r="8"/>
+    <circle cx="960" cy="500" r="8" stroke-dasharray="4 3"/>
+    <circle cx="1060" cy="500" r="8"/>
+    <circle cx="1380" cy="500" r="8"/>
+    <circle cx="1500" cy="500" r="8"/>
+  </g>
+
+  <!-- station labels: description -->
+  <g font-size="11.5" fill="#1f2328" text-anchor="middle">
+    <text x="190" y="188">quality</text><text x="190" y="201">control</text>
+    <text x="285" y="188">adapter</text><text x="285" y="201">trimming</text>
+    <text x="380" y="188">TSO / uuG</text><text x="380" y="201">prefix tag ✱</text>
+    <text x="470" y="188">low-complexity</text><text x="470" y="201">filter</text>
+    <text x="565" y="188">spliced align</text><text x="565" y="201">(local for 5P)</text>
+    <text x="645" y="188">sort +</text><text x="645" y="201">index BAM</text>
+    <text x="720" y="188">k-mer bias</text><text x="720" y="201">correction</text>
+    <text x="830" y="188">5′-end + uG</text><text x="830" y="201">counts</text>
+    <text x="960" y="188">strand-invasion</text><text x="960" y="201">mask ✱</text>
+    <text x="1060" y="188">scaling factor S</text><text x="1060" y="201">(gene TPM, from GTF)</text>
+    <text x="1160" y="188">subtractive KDE</text><text x="1160" y="201">+ peak calls</text>
+    <text x="1290" y="188">replicate</text><text x="1290" y="201">merge (≥2)</text>
+    <text x="1380" y="188">capped / noncapped</text><text x="1380" y="201">(uuG ≥ 10%) ✱</text>
+    <text x="1500" y="188">cap mask →</text><text x="1500" y="201">transcript coords</text>
+    <text x="1680" y="188">normalise +</text><text x="1680" y="201">site windows</text>
+    <text x="1760" y="188">FC + Allen p,</text><text x="1760" y="201">Fisher, BH</text>
+  </g>
+  <g font-size="11.5" fill="#1f2328">
+    <text x="1700" y="121" text-anchor="middle">shuffle ×1000 (null)</text>
+    <text x="1612" y="258">GSTAr target</text><text x="1612" y="271">prediction</text>
+  </g>
+
+  <!-- station labels: tool / module -->
+  <g font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9.5" text-anchor="middle">
+    <g fill="#1a7f45">
+      <text x="190" y="172">fastqc</text>
+      <text x="285" y="172">cutadapt</text>
+      <text x="565" y="172">star/align</text>
+      <text x="645" y="144">samtools/sort</text>
+      <text x="645" y="158">samtools/index</text>
+      <text x="1290" y="172">bedtools/merge</text>
+      <text x="1811" y="386">multiqc</text>
+      <text x="190" y="556">gffread</text>
+      <text x="1160" y="556">samtools/faidx</text>
+      <text x="565" y="556">star/genomegenerate</text>
+      <text x="960" y="582">bedtools/sort</text>
+      <text x="1500" y="556">gffread (-w)</text>
+      <text x="1380" y="556">gffread (--table) · gawk</text>
+      <text x="1380" y="569">bedtools/sort · merge</text>
+      <text x="1060" y="569">(normalised GTF)</text>
+    </g>
+    <g fill="#6b7280">
+      <text x="380" y="172">local/tag-prefix</text>
+      <text x="470" y="158">local/complexity-filter</text>
+      <text x="720" y="172">local/seqbias</text>
+      <text x="830" y="172">local/end-counts</text>
+      <text x="960" y="172">local/mask-ends</text>
+      <text x="1060" y="158">local/scale-factor</text>
+      <text x="1160" y="172">local/kde-peaks</text>
+      <text x="1380" y="158">local/cap-class</text>
+      <text x="1500" y="172">local/cap-mask</text>
+      <text x="1760" y="172">local/cleavage-stats</text>
+    </g>
+    <g fill="#6b7280" text-anchor="start">
+      <text x="1700" y="108" text-anchor="middle">local/srna-shuffle</text>
+      <text x="960" y="556" text-anchor="middle" fill="#8250df">local/seqkit-locate</text>
+      <text x="1680" y="158" text-anchor="middle" fill="#8250df">local/cleavage-window</text>
+      <text x="1612" y="284" fill="#b8741a">gstar (external)</text>
+    </g>
+  </g>
+
+  <!-- reference labels: description -->
+  <g font-size="11" fill="#1f2328" text-anchor="middle">
+    <text x="190" y="528">normalise</text><text x="190" y="541">GFF3 → GTF</text>
+    <text x="1160" y="528">chrom sizes</text><text x="1160" y="541">(.fai)</text>
+    <text x="565" y="528">genome index</text><text x="565" y="541">(+ junctions)</text>
+    <text x="960" y="528">TSO motif scan</text><text x="960" y="541">→ mask BED ✱</text>
+    <text x="1060" y="528">gene models</text><text x="1060" y="541">(for scaling)</text>
+    <text x="1380" y="528">annotation classes</text><text x="1380" y="541">(no custom code)</text>
+    <text x="1500" y="528">transcriptome</text><text x="1500" y="541">FASTA</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="12" fill="#1f2328">
+    <line x1="140" y1="630" x2="190" y2="630" stroke="#24b064" stroke-width="10" stroke-linecap="round"/><text x="205" y="634">5P library (TSO, stranded)</text>
+    <line x1="140" y1="660" x2="190" y2="660" stroke="#3c78d8" stroke-width="10" stroke-linecap="round"/><text x="205" y="664">BODY library (Tn5, unstranded) — background for scaling + KDE</text>
+    <line x1="140" y1="690" x2="190" y2="690" stroke="#8c8c8c" stroke-width="8" stroke-linecap="round"/><text x="205" y="694">Reference preparation (built once per genome) ✓</text>
+    <line x1="140" y1="720" x2="190" y2="720" stroke="#e8a33d" stroke-width="8" stroke-dasharray="14 8"/><text x="205" y="724">Small RNAs (miRNA / tasiRNA) — optional; enables section 7</text>
+    <line x1="140" y1="750" x2="190" y2="750" stroke="#9b59b6" stroke-width="5" stroke-linecap="round"/><text x="205" y="754">QC → MultiQC</text>
+
+    <rect x="775" y="619" width="20" height="24" rx="10" fill="#fff" stroke="#1f2328" stroke-width="2.5"/><text x="825" y="634">step applied to both libraries</text>
+    <circle cx="785" cy="660" r="8" fill="#fff" stroke="#1f2328" stroke-width="2.5" stroke-dasharray="4 3"/><text x="825" y="664">optional step; dashed line = optional route</text>
+    <text x="779" y="695" font-size="14">✱</text><text x="825" y="694">depends on library chemistry (TSO sequence, read-1 start) — set per protocol</text>
+    <text x="760" y="724" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="11" fill="#1a7f45">star/align</text><text x="845" y="724">existing nf-core/modules module</text>
+    <text x="760" y="754" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="11" fill="#6b7280">local/…</text><text x="845" y="754">local module = one subcommand of rnadegradome-tools (Python package)</text>
+    <text x="1310" y="754" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="11" fill="#8250df">local/…</text><text x="1375" y="754">local module wrapping a published tool (no Python)</text>
+    <text x="1310" y="694" font-size="13" fill="#1a7f45">✓</text><text x="1330" y="694">implemented &amp; validated (13/10/2026)</text>
+    <text x="1310" y="724" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="11" fill="#b8741a">gstar</text><text x="1360" y="724">external tool (GSTAr.pl) — bioconda recipe to write</text>
+  </g>
+  <text x="1850" y="788" font-size="10" fill="#6b7280" text-anchor="end">Design from code audit of nanoPARE (upstream 6264d6f) · design note nanoPARE_code_map_29_09_2026.md · 13/10/2026 (supersedes 08/10)</text>
+</svg>

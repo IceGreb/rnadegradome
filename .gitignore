@@ -1,0 +1,13 @@
+.nextflow*
+work/
+results/
+null/
+testing/
+testing*
+.nf-test/
+.nf-test.log
+*.pyc
+.DS_Store
+dev/results*/
+# local comparison run (absolute paths)
+dev/compare_setup.config

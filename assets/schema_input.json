@@ -1,0 +1,62 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "rnadegradome samplesheet",
+    "description": "One row per sequencing library. The 5P and BODY libraries of one biological sample share `sample`; replicates of one condition share `condition`.",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "sample": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]+$",
+                "errorMessage": "sample: letters, digits, '.', '_' or '-' only, no spaces",
+                "meta": ["sample"]
+            },
+            "condition": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]+$",
+                "errorMessage": "condition: letters, digits, '.', '_' or '-' only; replicates of one condition share it",
+                "meta": ["condition"]
+            },
+            "library": {
+                "type": "string",
+                "enum": ["5P", "BODY"],
+                "errorMessage": "library must be 5P (5′-end library) or BODY (gene-body library)",
+                "meta": ["library"]
+            },
+            "fastq_1": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.f(ast)?q\\.gz$",
+                "errorMessage": "fastq_1 must exist and end in .fq.gz or .fastq.gz"
+            },
+            "fastq_2": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.f(ast)?q\\.gz$",
+                "errorMessage": "fastq_2 (paired-end only) must exist and end in .fq.gz or .fastq.gz"
+            },
+            "adapters": {
+                "type": "string",
+                "pattern": "^(nextera|truseq|[ACGTNacgtn]+(,[ACGTNacgtn]+)*)$",
+                "errorMessage": "adapters: 'nextera', 'truseq', or comma-separated 3′ adapter sequences; empty = --adapters",
+                "meta": ["adapters"]
+            },
+            "tso_seq": {
+                "type": "string",
+                "pattern": "^[ACGTNacgtn]+$",
+                "errorMessage": "tso_seq: DNA sequence of the template-switching oligo; empty = --tso_seq",
+                "meta": ["tso_seq"]
+            },
+            "read_starts_after_tso": {
+                "type": "boolean",
+                "errorMessage": "read_starts_after_tso: true if read 1 starts after the TSO (nanoPARE), false if it contains it; empty = --read_starts_after_tso",
+                "meta": ["read_starts_after_tso"]
+            }
+        },
+        "required": ["sample", "condition", "library", "fastq_1"]
+    },
+    "uniqueEntries": ["sample", "library"]
+}

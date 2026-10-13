@@ -1,0 +1,132 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "rnadegradome pipeline parameters",
+    "description": "Genome-wide mapping of RNA 5′ ends and small RNA-directed cleavage sites (nanoPARE / degradome).",
+    "type": "object",
+    "$defs": {
+        "input_output_options": {
+            "title": "Input/output options",
+            "type": "object",
+            "required": ["input", "outdir"],
+            "properties": {
+                "input": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "schema": "assets/schema_input.json",
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "Samplesheet (CSV): one row per library. Columns sample, condition, library (5P|BODY), fastq_1, [fastq_2], [adapters], [tso_seq], [read_starts_after_tso]."
+                },
+                "outdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Output directory."
+                },
+                "publish_dir_mode": {
+                    "type": "string",
+                    "default": "copy",
+                    "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
+                    "description": "How published files are written.",
+                    "hidden": true
+                }
+            }
+        },
+        "reference_options": {
+            "title": "Reference options",
+            "type": "object",
+            "required": ["fasta"],
+            "properties": {
+                "fasta": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.f(ast|n)?a(\\.gz)?$",
+                    "description": "Genome FASTA."
+                },
+                "gtf": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.gtf(\\.gz)?$",
+                    "description": "Annotation GTF (give --gtf or --gff). Normalised with gffread."
+                },
+                "gff": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.gff3?(\\.gz)?$",
+                    "description": "Annotation GFF3 (give --gtf or --gff). Normalised with gffread."
+                },
+                "star_index": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Pre-built STAR index; built from --fasta/--gtf if not given."
+                },
+                "tso_mask_motifs": {
+                    "type": "string",
+                    "format": "file-path",
+                    "default": "${projectDir}/assets/tso_mask_motifs.csv",
+                    "description": "CSV (motif,mismatches) of TSO strand-invasion motifs to mask."
+                },
+                "save_reference": {
+                    "type": "boolean",
+                    "description": "Publish the reference files built by PREPARE_GENOME."
+                }
+            }
+        },
+        "library_chemistry_options": {
+            "title": "Library chemistry defaults",
+            "type": "object",
+            "description": "Used for samplesheet rows that leave these columns empty.",
+            "properties": {
+                "adapters": {
+                    "type": "string",
+                    "default": "nextera",
+                    "pattern": "^(nextera|truseq|[ACGTNacgtn]+(,[ACGTNacgtn]+)*)$",
+                    "description": "3′ adapters to trim: 'nextera', 'truseq', or comma-separated sequences."
+                },
+                "tso_seq": {
+                    "type": "string",
+                    "default": "AAGCAGTGGTATCAACGCAGAGTACGGG",
+                    "pattern": "^[ACGTNacgtn]+$",
+                    "description": "Template-switching oligo (DNA rendering). Default: nanoPARE TSO (Schon et al. 2018, Table S1)."
+                },
+                "read_starts_after_tso": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "true if read 1 starts after the TSO (nanoPARE chemistry); false if the TSO bases are sequenced."
+                }
+            }
+        },
+        "institutional_options": {
+            "title": "Cluster options",
+            "type": "object",
+            "properties": {
+                "hpc_project": {
+                    "type": "string",
+                    "description": "SLURM account (cambridge profile).",
+                    "hidden": true
+                },
+                "hpc_partition": {
+                    "type": "string",
+                    "description": "SLURM partition (cambridge profile).",
+                    "hidden": true
+                },
+                "config_profile_description": {
+                    "type": "string",
+                    "description": "Profile description.",
+                    "hidden": true
+                },
+                "trace_report_suffix": {
+                    "type": "string",
+                    "description": "Suffix for trace/report file names (default: timestamp).",
+                    "hidden": true
+                }
+            }
+        }
+    },
+    "allOf": [
+        { "$ref": "#/$defs/input_output_options" },
+        { "$ref": "#/$defs/reference_options" },
+        { "$ref": "#/$defs/library_chemistry_options" },
+        { "$ref": "#/$defs/institutional_options" }
+    ]
+}
