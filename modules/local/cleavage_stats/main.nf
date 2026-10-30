@@ -1,0 +1,54 @@
+process CLEAVAGE_STATS {
+    tag "$meta.id"
+    label 'process_single'
+
+    conda "${moduleDir}/environment.yml"
+
+    input:
+    tuple val(meta), path(real_w20), path(real_w50), path(shuffled_w20), path(shuffled_w50)
+    path srna_table
+    path precursors
+    path validated_targets
+    path gene_aliases
+
+    output:
+    tuple val(meta), path("*.detected_sites.tsv"), emit: detected
+    tuple val(meta), path("*.significant_sites.tsv"), emit: significant
+    tuple val(meta), path("*.window_tests.tsv"), emit: window_tests
+    tuple val(meta), path("*.shuffled_values.tsv"), emit: shuffled_values
+    tuple val(meta), path("*.cleavage-stats.stats.json"), emit: stats
+    tuple val("${task.process}"), val('degrseq'), eval('degrseq --version'), emit: versions_degrseq, topic: versions
+
+    when:
+    task.ext.when == null || task.ext.when
+
+    script:
+    def args       = task.ext.args ?: ''
+    def prefix     = task.ext.prefix ?: "${meta.id}"
+    def precursor  = precursors ? "--precursors ${precursors}" : ''
+    def validated  = validated_targets ? "--validated_targets ${validated_targets}" : ''
+    def aliases    = gene_aliases ? "--gene_aliases ${gene_aliases}" : ''
+    """
+    degrseq cleavage-stats \\
+        --real_sites_w20 ${real_w20} \\
+        --real_sites_w50 ${real_w50} \\
+        --shuffled_sites_w20 ${shuffled_w20} \\
+        --shuffled_sites_w50 ${shuffled_w50} \\
+        --srna_table ${srna_table} \\
+        ${precursor} \\
+        ${validated} \\
+        ${aliases} \\
+        --prefix ${prefix} \\
+        ${args}
+    """
+
+    stub:
+    def prefix = task.ext.prefix ?: "${meta.id}"
+    """
+    for cls in miRNA tasiRNA; do
+        touch ${prefix}.\$cls.detected_sites.tsv ${prefix}.\$cls.significant_sites.tsv
+        touch ${prefix}.\$cls.window_tests.tsv ${prefix}.\$cls.shuffled_values.tsv
+    done
+    touch ${prefix}.cleavage-stats.stats.json
+    """
+}

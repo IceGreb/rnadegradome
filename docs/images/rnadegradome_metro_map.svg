@@ -195,7 +195,7 @@
     <circle cx="785" cy="660" r="8" fill="#fff" stroke="#1f2328" stroke-width="2.5" stroke-dasharray="4 3"/><text x="825" y="664">optional step; dashed line = optional route</text>
     <text x="779" y="695" font-size="14">✱</text><text x="825" y="694">depends on library chemistry (TSO sequence, read-1 start) — set per protocol</text>
     <text x="760" y="724" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="11" fill="#1a7f45">star/align</text><text x="845" y="724">existing nf-core/modules module</text>
-    <text x="760" y="754" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="11" fill="#6b7280">local/…</text><text x="845" y="754">local module = one subcommand of rnadegradome-tools (Python package)</text>
+    <text x="760" y="754" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="11" fill="#6b7280">local/…</text><text x="845" y="754">local module = one subcommand of the degrseq Python package</text>
     <text x="1310" y="754" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="11" fill="#8250df">local/…</text><text x="1375" y="754">local module wrapping a published tool (no Python)</text>
     <text x="1310" y="694" font-size="13" fill="#1a7f45">✓</text><text x="1330" y="694">implemented &amp; validated (13/10/2026)</text>
     <text x="1310" y="724" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="11" fill="#b8741a">gstar</text><text x="1360" y="724">external tool (GSTAr.pl) — bioconda recipe to write</text>

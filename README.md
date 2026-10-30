@@ -46,7 +46,7 @@ Example: `assets/samplesheet_test.csv` (nanoPARE test set: 3 flower replicates Ã
 | `workflows/rnadegradome.nf` | Main workflow; one subworkflow per pipeline section |
 | `subworkflows/local/` | Pipeline sections (`PREPARE_GENOME`, `PREPROCESSING`, â€¦) |
 | `modules/nf-core/` | Modules installed from nf-core/modules (do not edit by hand) |
-| `modules/local/` | Pipeline-specific modules; one per `rnadegradome-tools` subcommand |
+| `modules/local/` | Pipeline-specific modules; one per `degrseq` subcommand |
 | `bin/` | Helper scripts on the task `PATH` |
 | `conf/base.config` | Default resources per process label |
 | `conf/modules.config` | Per-module arguments (`ext.args`) and publishing paths |
@@ -58,12 +58,12 @@ Example: `assets/samplesheet_test.csv` (nanoPARE test set: 3 flower replicates Ã
 
 ## Naming convention (pipeline â†” Python package)
 
-Custom steps are implemented as subcommands of the `rnadegradome-tools` Python package.
+Custom steps are implemented as subcommands of the `degrseq` Python package.
 Each subcommand maps 1:1 to a local module and a process name:
 
 | Subcommand | Module folder | Process |
 |---|---|---|
-| `rnadegradome-tools end-counts` | `modules/local/end_counts/` | `END_COUNTS` |
+| `degrseq end-counts` | `modules/local/end_counts/` | `END_COUNTS` |
 
 Rule: subcommand uses hyphens, module folder uses underscores, process is upper case.
 

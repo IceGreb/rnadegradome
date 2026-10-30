@@ -96,6 +96,71 @@
                 }
             }
         },
+        "degrseq_options": {
+            "title": "End counting and cleavage options",
+            "type": "object",
+            "description": "Passed to the degrseq subcommands END_COUNTS, SRNA_SHUFFLE and CLEAVAGE_STATS.",
+            "properties": {
+                "nanopare_compat": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Reproduce the original nanoPARE's behaviour, quirks included (end counting and cleavage statistics)."
+                },
+                "min_aligned": {
+                    "type": "integer",
+                    "default": 16,
+                    "minimum": 1,
+                    "description": "Minimum aligned bases for a read to be counted."
+                },
+                "multimapper_mode": {
+                    "type": "string",
+                    "default": "rescue",
+                    "enum": [
+                        "rescue",
+                        "uniform",
+                        "unique"
+                    ],
+                    "description": "How multimapped reads are shared between loci."
+                },
+                "write_coverage": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Also write per-nucleotide coverage bedgraphs (QC only)."
+                },
+                "n_shuffles": {
+                    "type": "integer",
+                    "default": 1000,
+                    "minimum": 1,
+                    "description": "Shuffled versions of each sRNA for the cleavage null model."
+                },
+                "seed": {
+                    "type": "integer",
+                    "default": 0,
+                    "description": "Random seed for the sRNA shuffles."
+                },
+                "fc_min": {
+                    "type": "number",
+                    "default": 1.0,
+                    "description": "Cleavage site fold change must exceed this."
+                },
+                "padj_max": {
+                    "type": "number",
+                    "default": 0.05,
+                    "description": "Cleavage site adjusted p-value must be below this."
+                },
+                "rpm_min": {
+                    "type": "number",
+                    "default": 0.1,
+                    "description": "Cleavage site 5′-end signal (rpm) must exceed this."
+                },
+                "collapse_nt": {
+                    "type": "integer",
+                    "default": 5,
+                    "minimum": 0,
+                    "description": "Predicted sites closer than this on a transcript are collapsed to the best one."
+                }
+            }
+        },
         "institutional_options": {
             "title": "Cluster options",
             "type": "object",
@@ -127,6 +192,7 @@
         { "$ref": "#/$defs/input_output_options" },
         { "$ref": "#/$defs/reference_options" },
         { "$ref": "#/$defs/library_chemistry_options" },
+        { "$ref": "#/$defs/degrseq_options" },
         { "$ref": "#/$defs/institutional_options" }
     ]
 }
