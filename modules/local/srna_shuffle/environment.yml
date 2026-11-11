@@ -9,4 +9,4 @@ dependencies:
   - conda-forge::pip
   - pip:
       # not on bioconda yet: pinned commit; numpy/scipy/pysam as degrseq uv.lock
-      - degrseq @ git+https://github.com/IceGreb/degrseq@bb6361e
+      - degrseq @ git+https://github.com/IceGreb/degrseq@bf67283dc04a076160d25b182d2dea7247ab60f6
