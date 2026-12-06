@@ -11,3 +11,38 @@
   `multimapper_mode`, `write_coverage`, `n_shuffles`, `seed`, `fc_min`, `padj_max`, `rpm_min`,
   `collapse_nt`. degrseq is installed by pip from a pinned commit until it is on bioconda;
   no container yet.
+- Local modules `SCALE_FACTOR`, `KDE_PEAKS`, `CAP_CLASS` (degrseq) and `GENE_REGIONS`
+  (gffread table + bedtools merge: exons + `scale_factor_buffer` flanks per gene and strand).
+  New params: `scale_factor_buffer`, `fraglen`, `body_strand`, `max_scale_factor`, `bandwidth`,
+  `kernel_extent`, `min_length`, `min_rpm`, `min_uug`, `min_reads`. degrseq pin `0c0fc64`.
+
+### Changed (Phase 4 decisions, 23/11)
+
+- UMI parameters follow nf-core/rnaseq: `--with_umi`, `--umitools_extract_method`,
+  `--umitools_bc_pattern`, `--skip_umi_dedup` (DL-096). `--umitools_grouping_method` (default `directional`, as rnaseq) (DL-097).
+- `--star_preset nanopare` is the default; `divergent` for samples far from the reference.
+  README section "Alignment settings" (DL-099).
+- A 5P library without a BODY library of the same sample is an error (DL-100).
+- Samplesheet columns `tso_seq` and `read_starts_after_tso` and their params removed: nothing read them (TSO masking uses `assets/tso_mask_motifs.csv`; read structure is set by the UMI params) (DL-105).
+- `--trim_polya` (default off): cutadapt `--poly-a` on all libraries; a run parameter, not a samplesheet column (DL-102).
+
+### Changed (02/12)
+
+- `--srna_fasta` needs `--srna_table` (sRNA, class, family); the run stops at start without it (DL-106).
+- GSTAr comes from bioconda (`gstar` 1.0); `--gstar` (path to `GSTAr.pl`) removed. The local `GSTAR` module is a copy of the module proposed to nf-core/modules; slice sites are extracted by nf-core `GAWK`, sorted so the output is stable across runs (DL-107).
+
+### Changed (03/12)
+
+- UMI deduplication runs once per read: umi_tools dedups each read's first alignment (`HI:1`), then all alignments of the surviving reads are kept (nf-core `SAMTOOLS_VIEW`, local `KEEP_READS`). Before, each alignment was deduplicated on its own, which split multimapped reads across PCR copies (DL-108).
+- Adapters are one run parameter, `--adapters` (`nextera`, the default, or comma-separated sequences); the samplesheet column `adapters` and the undefined value `truseq` (which made cutadapt fail) are removed. Trimming stays cutadapt without auto-detection or quality trimming; README section "Adapter trimming" explains the difference from nf-core/rnaseq (DL-109).
+- BODY reads are not trimmed at the 5′ end; reads starting with adapter sequence (seen in GenXPro BODY libraries) are dropped at alignment on purpose (README, DL-110).
+
+### Deliberate differences from nanoPARE
+
+- EndCut window: the up-flank never includes the nt next to the slice site. The original
+  includes it for sites within W nt of the transcript start (known issue 32); `--nanopare_compat`
+  reproduces that (DL-098).
+- Feature classes: when `bedtools closest` finds no exon it prints gene `.` and distance −1.
+  The original labels such features U (upstream of a gene) and lets `.` = `.` count as
+  "same gene" in the intron tests (known issue 55). Default ignores these rows; nanoPARE test
+  set: 3 of 602 features change (1 → N, 2 → IA). `--nanopare_compat` reproduces (DL-103).

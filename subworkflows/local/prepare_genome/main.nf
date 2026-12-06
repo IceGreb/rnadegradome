@@ -89,4 +89,5 @@ workflow PREPARE_GENOME {
     exons_by_gene     = BEDTOOLS_MERGE_EXONS.out.bed      // [ meta, bed ]
     terminal_exons    = BEDTOOLS_MERGE_TERMINAL.out.bed   // [ meta, bed ]
     single_exon_genes = GAWK_SINGLE_EXON_GENES.out.output // [ meta, bed ]
+    table             = GFFREAD_TABLE.out.gffread_gff     // [ meta, transcript table ] (+ @covlen,@cdslen)
 }

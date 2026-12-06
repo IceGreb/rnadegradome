@@ -16,7 +16,7 @@
                     "schema": "assets/schema_input.json",
                     "mimetype": "text/csv",
                     "pattern": "^\\S+\\.csv$",
-                    "description": "Samplesheet (CSV): one row per library. Columns sample, condition, library (5P|BODY), fastq_1, [fastq_2], [adapters], [tso_seq], [read_starts_after_tso]."
+                    "description": "Samplesheet (CSV): one row per library. Columns sample, condition, library (5P|BODY), fastq_1, [fastq_2], [adapters]."
                 },
                 "outdir": {
                     "type": "string",
@@ -72,34 +72,109 @@
                 }
             }
         },
-        "library_chemistry_options": {
-            "title": "Library chemistry defaults",
+        "preprocessing_alignment_options": {
+            "title": "Preprocessing and alignment options",
             "type": "object",
-            "description": "Used for samplesheet rows that leave these columns empty.",
             "properties": {
                 "adapters": {
                     "type": "string",
                     "default": "nextera",
-                    "pattern": "^(nextera|truseq|[ACGTNacgtn]+(,[ACGTNacgtn]+)*)$",
-                    "description": "3′ adapters to trim: 'nextera', 'truseq', or comma-separated sequences."
+                    "pattern": "^(nextera|[ACGTNacgtn]+(,[ACGTNacgtn]+)*)$",
+                    "description": "3′ adapters cutadapt trims, for all libraries: 'nextera' (the Tn5 adapters of the nanoPARE protocol) or comma-separated sequences. No auto-detection.",
+                    "help_text": "nanoPARE libraries are fragmented by Tn5, so their only 3′ adapter is a Nextera (Tn5) adapter. 'nextera' trims both Tn5 adapters from 5P read 1, and rc(Tn5.2) / rc(Tn5.1) from BODY read 1 / read 2, as the original. Custom sequences are trimmed from read 1 of every library. See README 'Adapter trimming'."
                 },
-                "tso_seq": {
-                    "type": "string",
-                    "default": "AAGCAGTGGTATCAACGCAGAGTACGGG",
-                    "pattern": "^[ACGTNacgtn]+$",
-                    "description": "Template-switching oligo (DNA rendering). Default: nanoPARE TSO (Schon et al. 2018, Table S1)."
-                },
-                "read_starts_after_tso": {
+                "with_umi": {
                     "type": "boolean",
-                    "default": true,
-                    "description": "true if read 1 starts after the TSO (nanoPARE chemistry); false if the TSO bases are sequenced."
+                    "description": "Extract UMIs from 5P reads (umi_tools extract) and deduplicate after alignment, once per read: a multimapped read is kept or removed with all its alignments."
+                },
+                "umitools_extract_method": {
+                    "type": "string",
+                    "default": "string",
+                    "enum": ["string", "regex"],
+                    "description": "umi_tools extract method."
+                },
+                "umitools_bc_pattern": {
+                    "type": "string",
+                    "description": "umi_tools barcode pattern for read 1."
+                },
+                "skip_umi_dedup": {
+                    "type": "boolean",
+                    "description": "With --with_umi: extract UMIs but skip deduplication."
+                },
+                "umitools_grouping_method": {
+                    "type": "string",
+                    "default": "directional",
+                    "enum": ["unique", "percentile", "cluster", "adjacency", "directional"],
+                    "description": "umi_tools dedup method for grouping similar UMIs (as nf-core/rnaseq)."
+                },
+                "trim_polya": {
+                    "type": "boolean",
+                    "description": "Trim poly-A tails from the 3' end of reads (cutadapt --poly-a), all libraries."
+                },
+                "remove_ribo_rna": {
+                    "type": "boolean",
+                    "description": "Remove rRNA reads before alignment (not available yet)."
+                },
+                "star_preset": {
+                    "type": "string",
+                    "default": "nanopare",
+                    "enum": ["nanopare", "divergent"],
+                    "description": "STAR limits: 'nanopare' = 2 mismatches, 5 % of length, introns up to 10,000 nt; 'divergent' = 4 mismatches, 10 %, intron limit from the annotation."
+                }
+            }
+        },
+        "classification_cleavage_options": {
+            "title": "Classification and cleavage inputs",
+            "type": "object",
+            "properties": {
+                "upstream": {
+                    "type": "integer",
+                    "default": 500,
+                    "minimum": 0,
+                    "description": "Features up to this many nt before a 5'-terminal exon are class U."
+                },
+                "srna_fasta": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "Small RNA FASTA; turns on the cleavage section. Needs --srna_table."
+                },
+                "srna_table": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "TSV with columns sRNA, class, family (cleavage-stats --srna_table). Required with --srna_fasta."
+                },
+                "srna_precursors": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "TSV with columns sRNA, precursor (drops self hits)."
+                },
+                "validated_targets": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "TSV with columns sRNA, targetAGI (annotation only)."
+                },
+                "gene_aliases": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "TSV with columns locus_name, symbol (annotation only)."
+                },
+                "gstar_chunk_size": {
+                    "type": "integer",
+                    "default": 1000,
+                    "minimum": 1,
+                    "description": "Shuffled sRNAs per GSTAr job."
                 }
             }
         },
         "degrseq_options": {
             "title": "End counting and cleavage options",
             "type": "object",
-            "description": "Passed to the degrseq subcommands END_COUNTS, SRNA_SHUFFLE and CLEAVAGE_STATS.",
+            "description": "Passed to the degrseq subcommands END_COUNTS, SCALE_FACTOR, KDE_PEAKS, CAP_CLASS, SRNA_SHUFFLE and CLEAVAGE_STATS (and GENE_REGIONS).",
             "properties": {
                 "nanopare_compat": {
                     "type": "boolean",
@@ -115,17 +190,76 @@
                 "multimapper_mode": {
                     "type": "string",
                     "default": "rescue",
-                    "enum": [
-                        "rescue",
-                        "uniform",
-                        "unique"
-                    ],
+                    "enum": ["rescue", "uniform", "unique"],
                     "description": "How multimapped reads are shared between loci."
                 },
                 "write_coverage": {
                     "type": "boolean",
                     "default": false,
                     "description": "Also write per-nucleotide coverage bedgraphs (QC only)."
+                },
+                "scale_factor_buffer": {
+                    "type": "integer",
+                    "default": 100,
+                    "minimum": 0,
+                    "description": "Gene regions for the scale factor: nt added before the first and after the last exon of each transcript."
+                },
+                "fraglen": {
+                    "type": "number",
+                    "default": 200,
+                    "exclusiveMinimum": 0,
+                    "description": "BODY fragment length used by the scale factor."
+                },
+                "body_strand": {
+                    "type": "string",
+                    "default": "reverse",
+                    "enum": ["reverse", "forward", "unstranded"],
+                    "description": "Strand of BODY reads relative to the RNA (scale factor and peak calling)."
+                },
+                "max_scale_factor": {
+                    "type": "number",
+                    "default": 10,
+                    "exclusiveMinimum": 0,
+                    "description": "Upper limit of the 5P/BODY scale factor."
+                },
+                "bandwidth": {
+                    "type": "integer",
+                    "default": 15,
+                    "minimum": 1,
+                    "maximum": 30,
+                    "description": "Kernel bandwidth (nt) for 5′-end peak calling."
+                },
+                "kernel_extent": {
+                    "type": "integer",
+                    "default": 3,
+                    "minimum": 1,
+                    "maximum": 6,
+                    "description": "Kernel width in bandwidths for 5′-end peak calling."
+                },
+                "min_length": {
+                    "type": "integer",
+                    "default": 10,
+                    "minimum": 1,
+                    "description": "Minimum length (nt) of a 5′-end feature."
+                },
+                "min_rpm": {
+                    "type": "number",
+                    "default": 0.5,
+                    "minimum": 0,
+                    "description": "Minimum 5′-end signal (rpm) of a feature."
+                },
+                "min_uug": {
+                    "type": "number",
+                    "default": 0.1,
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "A feature is capped when at least this share of its 5P reads carries the untemplated G; 0 calls every feature capped (compat: automatic cutoff)."
+                },
+                "min_reads": {
+                    "type": "number",
+                    "default": 1.0,
+                    "minimum": 0,
+                    "description": "Features with fewer summed 5P reads are dropped before the capped/noncapped split."
                 },
                 "n_shuffles": {
                     "type": "integer",
@@ -189,10 +323,23 @@
         }
     },
     "allOf": [
-        { "$ref": "#/$defs/input_output_options" },
-        { "$ref": "#/$defs/reference_options" },
-        { "$ref": "#/$defs/library_chemistry_options" },
-        { "$ref": "#/$defs/degrseq_options" },
-        { "$ref": "#/$defs/institutional_options" }
+        {
+            "$ref": "#/$defs/input_output_options"
+        },
+        {
+            "$ref": "#/$defs/reference_options"
+        },
+        {
+            "$ref": "#/$defs/preprocessing_alignment_options"
+        },
+        {
+            "$ref": "#/$defs/classification_cleavage_options"
+        },
+        {
+            "$ref": "#/$defs/degrseq_options"
+        },
+        {
+            "$ref": "#/$defs/institutional_options"
+        }
     ]
 }

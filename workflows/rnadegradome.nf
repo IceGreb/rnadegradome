@@ -16,22 +16,30 @@
 
 include { samplesheetToList } from 'plugin/nf-schema'
 include { PREPARE_GENOME    } from '../subworkflows/local/prepare_genome/main'
+include { PREPROCESSING     } from '../subworkflows/local/preprocessing/main'
+include { ALIGNMENT         } from '../subworkflows/local/alignment/main'
+include { END_COUNTS        } from '../modules/local/end_counts/main'
+include { FEATURE_CALLING   } from '../subworkflows/local/feature_calling/main'
+include { CLASSIFICATION    } from '../subworkflows/local/classification/main'
+include { CAP_MASKING       } from '../subworkflows/local/cap_masking/main'
+include { CLEAVAGE          } from '../subworkflows/local/cleavage/main'
 
 // Cross-row checks the schema can't express; returns [meta, [fastq(s)]] per library
 def parseSamplesheet(rows) {
     def libraries = rows.collect { meta, fq1, fq2 ->
-        def chem = [
-            adapters             : meta.adapters ?: params.adapters,
-            tso_seq              : meta.tso_seq ?: params.tso_seq,
-            read_starts_after_tso: meta.read_starts_after_tso instanceof Boolean ? meta.read_starts_after_tso : params.read_starts_after_tso,
-        ]
         def single_end = !fq2
-        [ meta + chem + [id: "${meta.sample}_${meta.library}", single_end: single_end], single_end ? [fq1] : [fq1, fq2] ]
+        [ meta + [id: "${meta.sample}_${meta.library}", single_end: single_end], single_end ? [fq1] : [fq1, fq2] ]
     }
     def five_prime = libraries.findAll { lib -> lib[0].library == '5P' }.collect { lib -> lib[0].sample } as Set
     def body_only  = libraries.findAll { lib -> lib[0].library == 'BODY' && !(lib[0].sample in five_prime) }.collect { lib -> lib[0].sample }
     if (body_only) {
         error("BODY libraries without a 5P library of the same sample: ${body_only.join(', ')}")
+    }
+    // scale-factor and kde-peaks need BODY (DL-100)
+    def body = libraries.findAll { lib -> lib[0].library == 'BODY' }.collect { lib -> lib[0].sample } as Set
+    def five_only = (five_prime - body).sort()
+    if (five_only) {
+        error("5P libraries without a BODY library of the same sample: ${five_only.join(', ')}")
     }
     def reps = libraries.findAll { lib -> lib[0].library == '5P' }.groupBy { lib -> lib[0].condition }
     reps.each { condition, libs ->
@@ -60,4 +68,41 @@ workflow RNADEGRADOME {
         params.star_index ? file(params.star_index, checkIfExists: true) : null,
         file(params.tso_mask_motifs, checkIfExists: true)
     )
+
+    // 1-2. Trimming, alignment, UMI dedup
+    PREPROCESSING ( ch_samplesheet )
+    ALIGNMENT ( PREPROCESSING.out.reads, PREPARE_GENOME.out.star_index, PREPARE_GENOME.out.gtf, PREPARE_GENOME.out.table )
+
+    // 3. 5' end and cap counts
+    END_COUNTS ( ALIGNMENT.out.bam, PREPARE_GENOME.out.fasta.join(PREPARE_GENOME.out.fai).first() ) // join gives a queue channel
+
+    // 4. TSO mask, scale factor, features per sample
+    FEATURE_CALLING (
+        END_COUNTS.out.ends,
+        END_COUNTS.out.cap,
+        PREPARE_GENOME.out.tso_mask,
+        PREPARE_GENOME.out.table,
+        PREPARE_GENOME.out.sizes
+    )
+
+    // 5. Replicable features, capped / noncapped, classes per condition
+    CLASSIFICATION (
+        FEATURE_CALLING.out.features,
+        FEATURE_CALLING.out.masked,
+        PREPARE_GENOME.out.sizes,
+        PREPARE_GENOME.out.single_exon_genes,
+        PREPARE_GENOME.out.terminal_exons,
+        PREPARE_GENOME.out.exons_by_gene
+    )
+
+    // 6. Dominant isoforms, cap mask, transcript bedgraphs (default: TSO-masked input, compat: raw, DL-093)
+    ch_capmask_input = params.nanopare_compat
+        ? END_COUNTS.out.ends.filter { meta, _p, _m -> meta.library == '5P' }
+        : FEATURE_CALLING.out.masked.map { meta, p, m, _up, _um -> [ meta, p, m ] }
+    CAP_MASKING ( CLASSIFICATION.out.sums, CLASSIFICATION.out.capped, ch_capmask_input, PREPARE_GENOME.out.table )
+
+    // 7. Cleavage sites (optional)
+    if (params.srna_fasta) {
+        CLEAVAGE ( CAP_MASKING.out.bedgraph, PREPARE_GENOME.out.transcriptome )
+    }
 }

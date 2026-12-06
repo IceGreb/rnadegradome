@@ -15,6 +15,21 @@
             "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
             "installed_by": ["modules"]
           },
+          "bedtools/subtract": {
+            "branch": "master",
+            "git_sha": "be3c61e25408f7f388ae00408cff73077e04f98c",
+            "installed_by": ["modules"]
+          },
+          "cutadapt": {
+            "branch": "master",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+            "installed_by": ["modules"]
+          },
+          "fastqc": {
+            "branch": "master",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+            "installed_by": ["modules"]
+          },
           "gawk": {
             "branch": "master",
             "git_sha": "7844e96252d0693fb2331969a1c9790eb831b0f6",
@@ -25,14 +40,49 @@
             "git_sha": "b3d1ca84b3f0051498abb91bd4333b701be4384d",
             "installed_by": ["modules"]
           },
+          "multiqc": {
+            "branch": "master",
+            "git_sha": "868791e991feaaeff234b79f7910b6b442627529",
+            "installed_by": ["modules"]
+          },
           "samtools/faidx": {
             "branch": "master",
             "git_sha": "9339809fcb90af8a8b7051e6cd914894d5c52002",
             "installed_by": ["modules"]
           },
+          "samtools/index": {
+            "branch": "master",
+            "git_sha": "80eb474060aa4aa6d7b4b00e0dc785174f156a28",
+            "installed_by": ["modules"]
+          },
+          "samtools/sort": {
+            "branch": "master",
+            "git_sha": "80eb474060aa4aa6d7b4b00e0dc785174f156a28",
+            "installed_by": ["modules"]
+          },
+          "samtools/view": {
+            "branch": "master",
+            "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
+            "installed_by": ["modules"]
+          },
+          "star/align": {
+            "branch": "master",
+            "git_sha": "2ea7b517421e97210c41585f2347ad113e643a12",
+            "installed_by": ["modules"]
+          },
           "star/genomegenerate": {
             "branch": "master",
             "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+            "installed_by": ["modules"]
+          },
+          "umitools/dedup": {
+            "branch": "master",
+            "git_sha": "43a9d16006890c6c6eb91afedd70a5441319cf2e",
+            "installed_by": ["modules"]
+          },
+          "umitools/extract": {
+            "branch": "master",
+            "git_sha": "43a9d16006890c6c6eb91afedd70a5441319cf2e",
             "installed_by": ["modules"]
           }
         }

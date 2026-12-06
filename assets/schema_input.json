@@ -37,23 +37,6 @@
                 "exists": true,
                 "pattern": "^\\S+\\.f(ast)?q\\.gz$",
                 "errorMessage": "fastq_2 (paired-end only) must exist and end in .fq.gz or .fastq.gz"
-            },
-            "adapters": {
-                "type": "string",
-                "pattern": "^(nextera|truseq|[ACGTNacgtn]+(,[ACGTNacgtn]+)*)$",
-                "errorMessage": "adapters: 'nextera', 'truseq', or comma-separated 3′ adapter sequences; empty = --adapters",
-                "meta": ["adapters"]
-            },
-            "tso_seq": {
-                "type": "string",
-                "pattern": "^[ACGTNacgtn]+$",
-                "errorMessage": "tso_seq: DNA sequence of the template-switching oligo; empty = --tso_seq",
-                "meta": ["tso_seq"]
-            },
-            "read_starts_after_tso": {
-                "type": "boolean",
-                "errorMessage": "read_starts_after_tso: true if read 1 starts after the TSO (nanoPARE), false if it contains it; empty = --read_starts_after_tso",
-                "meta": ["read_starts_after_tso"]
             }
         },
         "required": ["sample", "condition", "library", "fastq_1"]
