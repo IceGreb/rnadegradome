@@ -1,10 +1,20 @@
 #!/usr/bin/env bash
 # Annotation class of each 5' end feature, joined onto the cap-class split (DL-081).
-# usage: classify_features.sh <peaks.bed> <capped.bed> <noncapped.bed> <single_exon_genes.bed> <terminal_exons.bed> <exons_by_gene.bed> <upstream> <group> <compat 0|1>
-# Scores: S 7 single-exon gene, P 6 5'-terminal exon, D 5 other exon, U 4 <= upstream nt before a 5'-terminal exon,
+# usage: classify_features.sh <peaks.bed> <capped.bed> <noncapped.bed> <single_exon_genes.bed> <terminal_exons.bed> <exons_by_gene.bed> <group> [--upstream <nt>] [--nanopare_compat]
+# Scores: S 7 single-exon gene, P 6 5'-terminal exon, D 5 other exon, U 4 <= upstream nt (default 500) before a 5'-terminal exon,
 #         I 3 intron, A 2 antisense exon, IA 1 antisense intron, N 0 none; highest per feature.
 set -euo pipefail
-peaks=$1; capped=$2; noncapped=$3; single=$4; terminal=$5; exons=$6; up=$7; group=$8; compat=$9
+peaks=$1; capped=$2; noncapped=$3; single=$4; terminal=$5; exons=$6; group=$7; shift 7
+up=500
+compat=0
+while [ $# -gt 0 ]; do
+    case $1 in
+        --nanopare_compat) compat=1 ;;
+        --upstream) up=$2; shift ;;
+        *) echo "classify_features.sh: unknown option $1" >&2; exit 1 ;;
+    esac
+    shift
+done
 export LC_ALL=C
 # 1-nt peak per feature; feature start, end, peak kept in columns 7-9
 awk 'BEGIN{FS=OFS="\t"}{print $1,$2+$5,$2+$5+1,$4,$5,$6,$2,$3,$5}' "$peaks" | bedtools sort > pk.tmp.bed
@@ -39,7 +49,7 @@ for kind in capped noncapped; do
     f=$([ "$kind" = capped ] && echo "$capped" || echo "$noncapped")
     awk 'BEGIN{FS=OFS="\t"} NR==FNR{lab[$1 FS $2 FS $3 FS $4]=$5 FS $6 FS $7; next}
         {k=$1 FS $2 FS $3 FS $6; split((k in lab)?lab[k]:". . N",v,/[\t ]/); print $1,$2,$3,$4,$5,$6,v[1],v[2],v[3],$10}' labels.tmp.tsv "$f" \
-        | sort -t$'\t' -k1,1 -k2,2n -s | awk -v n="$kind" 'BEGIN{FS=OFS="\t"}{$4="5P."n"."NR; print}' > "$group.$kind.classified.bed"
+        | sort -T . -t$'\t' -k1,1 -k2,2n -s | awk -v n="$kind" 'BEGIN{FS=OFS="\t"}{$4="5P."n"."NR; print}' > "$group.$kind.classified.bed"
 done
-cat "$group.capped.classified.bed" "$group.noncapped.classified.bed" | sort -t$'\t' -k1,1 -k2,2n -s > "$group.5P_features.bed"
+cat "$group.capped.classified.bed" "$group.noncapped.classified.bed" | sort -T . -t$'\t' -k1,1 -k2,2n -s > "$group.5P_features.bed"
 rm -f ./*.tmp.*

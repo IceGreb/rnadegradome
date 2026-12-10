@@ -6,17 +6,17 @@ process CLEAVAGE_STATS {
 
     input:
     tuple val(meta), path(real_w20), path(real_w50), path(shuffled_w20), path(shuffled_w50)
-    path srna_table
-    path precursors
-    path validated_targets
-    path gene_aliases
+    tuple val(meta2), path(srna_table)
+    tuple val(meta3), path(precursors)
+    tuple val(meta4), path(validated_targets)
+    tuple val(meta5), path(gene_aliases)
 
     output:
-    tuple val(meta), path("*.detected_sites.tsv"), emit: detected
-    tuple val(meta), path("*.significant_sites.tsv"), emit: significant
-    tuple val(meta), path("*.window_tests.tsv"), emit: window_tests
-    tuple val(meta), path("*.shuffled_values.tsv"), emit: shuffled_values
-    tuple val(meta), path("*.cleavage-stats.stats.json"), emit: stats
+    tuple val(meta), path("${prefix}.*.detected_sites.tsv"), emit: detected
+    tuple val(meta), path("${prefix}.*.significant_sites.tsv"), emit: significant
+    tuple val(meta), path("${prefix}.*.window_tests.tsv"), emit: window_tests
+    tuple val(meta), path("${prefix}.*.shuffled_values.tsv"), emit: shuffled_values
+    tuple val(meta), path("${prefix}.cleavage-stats.stats.json"), emit: stats
     tuple val("${task.process}"), val('degrseq'), eval('degrseq --version'), emit: versions_degrseq, topic: versions
 
     when:
@@ -24,7 +24,7 @@ process CLEAVAGE_STATS {
 
     script:
     def args       = task.ext.args ?: ''
-    def prefix     = task.ext.prefix ?: "${meta.id}"
+    prefix         = task.ext.prefix ?: "${meta.id}"
     def precursor  = precursors ? "--precursors ${precursors}" : ''
     def validated  = validated_targets ? "--validated_targets ${validated_targets}" : ''
     def aliases    = gene_aliases ? "--gene_aliases ${gene_aliases}" : ''
@@ -43,7 +43,7 @@ process CLEAVAGE_STATS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     for cls in miRNA tasiRNA; do
         touch ${prefix}.\$cls.detected_sites.tsv ${prefix}.\$cls.significant_sites.tsv

@@ -37,7 +37,7 @@ workflow FEATURE_CALLING {
         .groupTuple(size: 4)
         .map { meta, pairs -> def m = pairs.collectEntries(); [ meta, m['5P_plus'], m['5P_minus'], m['uG_plus'], m['uG_minus'] ] }
 
-    GENE_REGIONS ( table, params.scale_factor_buffer )
+    GENE_REGIONS ( table )
 
     // 5P (masked) and BODY of the same sample (pairing checked in parseSamplesheet, DL-100)
     ch_body = ends.filter { meta, _p, _m -> meta.library == 'BODY' }.map { meta, p, m -> [ meta.sample, p, m ] }

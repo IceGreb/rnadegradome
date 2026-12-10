@@ -12,9 +12,9 @@ process KDE_PEAKS {
     tuple val(meta2), path(sizes)
 
     output:
-    tuple val(meta), path("*.end_features.bed"), emit: features
-    tuple val(meta), path("*.density_*.bedgraph"), emit: density, optional: true
-    tuple val(meta), path("*.kde-peaks.stats.json"), emit: stats
+    tuple val(meta), path("${prefix}.end_features.bed"), emit: features
+    tuple val(meta), path("${prefix}.density_*.bedgraph"), emit: density, optional: true
+    tuple val(meta), path("${prefix}.kde-peaks.stats.json"), emit: stats
     tuple val("${task.process}"), val('degrseq'), eval('degrseq --version'), emit: versions_degrseq, topic: versions
 
     when:
@@ -22,7 +22,7 @@ process KDE_PEAKS {
 
     script:
     def args   = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     degrseq kde-peaks \\
         --ends_plus ${ends_plus} \\
@@ -36,7 +36,7 @@ process KDE_PEAKS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.end_features.bed ${prefix}.kde-peaks.stats.json
     """

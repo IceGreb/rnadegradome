@@ -8,8 +8,8 @@ process SRNA_SHUFFLE {
     tuple val(meta), path(fasta)
 
     output:
-    tuple val(meta), path("*.shuffled.fa"), emit: fasta
-    tuple val(meta), path("*.srna-shuffle.stats.json"), emit: stats
+    tuple val(meta), path("${prefix}*.shuffled.fa"), emit: fasta
+    tuple val(meta), path("${prefix}.srna-shuffle.stats.json"), emit: stats
     tuple val("${task.process}"), val('degrseq'), eval('degrseq --version'), emit: versions_degrseq, topic: versions
 
     when:
@@ -17,7 +17,7 @@ process SRNA_SHUFFLE {
 
     script:
     def args   = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     degrseq srna-shuffle \\
         --fasta ${fasta} \\
@@ -26,7 +26,7 @@ process SRNA_SHUFFLE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.shuffled.fa ${prefix}.srna-shuffle.stats.json
     """

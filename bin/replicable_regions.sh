@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 # Replicable 5' end regions of one condition (DL-083): features of >= 2 distinct replicates.
-# usage: replicable_regions.sh <group> <compat 0|1> <features.bed>... ; sample name = file name before the first '.'
+# usage: replicable_regions.sh <group> <features.bed>... [--nanopare_compat] ; sample name = file name before the first '.'
 set -euo pipefail
-group=$1; compat=$2; shift 2
+group=$1; shift
+compat=0; files=()
+for a in "$@"; do
+    case $a in
+        --nanopare_compat) compat=1 ;;
+        --*) echo "replicable_regions.sh: unknown option $a" >&2; exit 1 ;;
+        *) files+=("$a") ;;
+    esac
+done
 export LC_ALL=C
-for f in "$@"; do
+for f in "${files[@]}"; do
     s=$(basename "$f"); s=${s%%.*}
     awk -v s="$s" 'BEGIN{FS=OFS="\t"}{print $1,$2,$3,$4,$5,$6,s}' "$f"
 done | bedtools sort -i - > pooled.tmp.bed

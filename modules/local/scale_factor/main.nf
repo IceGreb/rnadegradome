@@ -12,9 +12,9 @@ process SCALE_FACTOR {
     tuple val(meta2), path(regions)
 
     output:
-    tuple val(meta), path("*.scale_factor.txt"), emit: factor
-    tuple val(meta), path("*.scale-factor.genes.tsv"), emit: genes, optional: true
-    tuple val(meta), path("*.scale-factor.stats.json"), emit: stats
+    tuple val(meta), path("${prefix}.scale_factor.txt"), emit: factor
+    tuple val(meta), path("${prefix}.scale-factor.genes.tsv"), emit: genes, optional: true
+    tuple val(meta), path("${prefix}.scale-factor.stats.json"), emit: stats
     tuple val("${task.process}"), val('degrseq'), eval('degrseq --version'), emit: versions_degrseq, topic: versions
 
     when:
@@ -22,7 +22,7 @@ process SCALE_FACTOR {
 
     script:
     def args   = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     degrseq scale-factor \\
         --ends_plus ${ends_plus} \\
@@ -35,7 +35,7 @@ process SCALE_FACTOR {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.scale_factor.txt ${prefix}.scale-factor.stats.json
     """

@@ -54,10 +54,10 @@ workflow CLEAVAGE {
 
     CLEAVAGE_STATS (
         ch_tables,
-        file(params.srna_table, checkIfExists: true),
-        params.srna_precursors   ? file(params.srna_precursors, checkIfExists: true)   : [],
-        params.validated_targets ? file(params.validated_targets, checkIfExists: true) : [],
-        params.gene_aliases      ? file(params.gene_aliases, checkIfExists: true)      : []
+        [ [ id:'srna_table' ], file(params.srna_table, checkIfExists: true) ],
+        params.srna_precursors   ? [ [ id:'precursors' ], file(params.srna_precursors, checkIfExists: true) ]          : [ [:], [] ],
+        params.validated_targets ? [ [ id:'validated_targets' ], file(params.validated_targets, checkIfExists: true) ] : [ [:], [] ],
+        params.gene_aliases      ? [ [ id:'gene_aliases' ], file(params.gene_aliases, checkIfExists: true) ]           : [ [:], [] ]
     )
 
     emit:

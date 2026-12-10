@@ -11,7 +11,7 @@ process SEQKIT_LOCATE {
     tuple val(meta), path(fasta), val(patterns)
 
     output:
-    tuple val(meta), path("*.bed"), emit: bed
+    tuple val(meta), path("${prefix}.bed"), emit: bed
     tuple val("${task.process}"), val('seqkit'), eval('seqkit version | sed "s/seqkit v//"'), emit: versions_seqkit, topic: versions
 
     when:
@@ -19,7 +19,7 @@ process SEQKIT_LOCATE {
 
     script:
     def args   = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     seqkit locate \\
         ${args} \\
@@ -30,7 +30,7 @@ process SEQKIT_LOCATE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.bed
     """

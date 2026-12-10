@@ -13,11 +13,11 @@ process CAP_CLASS {
 
     output:
     tuple val(meta), path("${prefix}.plus.bedgraph"), path("${prefix}.minus.bedgraph"), emit: sums
-    tuple val(meta), path("*.uG.plus.bedgraph"), path("*.uG.minus.bedgraph"), emit: ug_sums
-    tuple val(meta), path("*.peaks.bed"), emit: peaks
-    tuple val(meta), path("*.capped.bed"), emit: capped
-    tuple val(meta), path("*.noncapped.bed"), emit: noncapped
-    tuple val(meta), path("*.cap-class.stats.json"), emit: stats
+    tuple val(meta), path("${prefix}.uG.plus.bedgraph"), path("${prefix}.uG.minus.bedgraph"), emit: ug_sums
+    tuple val(meta), path("${prefix}.peaks.bed"), emit: peaks
+    tuple val(meta), path("${prefix}.capped.bed"), emit: capped
+    tuple val(meta), path("${prefix}.noncapped.bed"), emit: noncapped
+    tuple val(meta), path("${prefix}.cap-class.stats.json"), emit: stats
     tuple val("${task.process}"), val('degrseq'), eval('degrseq --version'), emit: versions_degrseq, topic: versions
 
     when:

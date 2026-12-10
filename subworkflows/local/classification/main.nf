@@ -32,8 +32,7 @@ workflow CLASSIFICATION {
         CAP_CLASS.out.peaks.join(CAP_CLASS.out.capped).join(CAP_CLASS.out.noncapped),
         single_exon_genes,
         terminal_exons,
-        exons_by_gene,
-        params.upstream
+        exons_by_gene
     )
 
     emit:
