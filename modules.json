@@ -40,6 +40,11 @@
             "git_sha": "b3d1ca84b3f0051498abb91bd4333b701be4384d",
             "installed_by": ["modules"]
           },
+          "gstar": {
+            "branch": "master",
+            "git_sha": "b2f13b0da68609244171c2ae1601931a7c216980",
+            "installed_by": ["modules"]
+          },
           "multiqc": {
             "branch": "master",
             "git_sha": "868791e991feaaeff234b79f7910b6b442627529",

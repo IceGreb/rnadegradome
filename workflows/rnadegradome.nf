@@ -23,6 +23,18 @@ include { FEATURE_CALLING   } from '../subworkflows/local/feature_calling/main'
 include { CLASSIFICATION    } from '../subworkflows/local/classification/main'
 include { CAP_MASKING       } from '../subworkflows/local/cap_masking/main'
 include { CLEAVAGE          } from '../subworkflows/local/cleavage/main'
+include { GAWK as GAWK_STAR_UNMAPPED } from '../modules/nf-core/gawk/main'
+include { MULTIQC           } from '../modules/nf-core/multiqc/main'
+
+// versions topic -> MultiQC software versions YAML (process: {tool: version})
+def versionsToYaml(rows) {
+    def by_process = [:].withDefault { [:] }
+    rows.each { process, tool, version -> by_process[process.tokenize(':')[-1]][tool] = version }
+    by_process['Workflow'] = [Nextflow: workflow.nextflow.version, rnadegradome: workflow.manifest.version ?: 'dev']
+    return by_process.sort().collect { process, tools ->
+        "${process}:\n" + tools.sort().collect { tool, version -> "    ${tool}: ${version}" }.join('\n')
+    }.join('\n') + '\n'
+}
 
 // Cross-row checks the schema can't express; returns [meta, [fastq(s)]] per library
 def parseSamplesheet(rows) {
@@ -104,5 +116,33 @@ workflow RNADEGRADOME {
     // 7. Cleavage sites (optional)
     if (params.srna_fasta) {
         CLEAVAGE ( CAP_MASKING.out.bedgraph, PREPARE_GENOME.out.transcriptome )
+    }
+
+    // QC report (DL-118)
+    ch_versions_yml = channel.topic('versions')
+        .unique()
+        .collect(flat: false)
+        .map { rows -> versionsToYaml(rows) }
+        .collectFile(name: 'rnadegradome_software_mqc_versions.yml', storeDir: "${params.outdir}/pipeline_info")
+
+    if (!params.skip_multiqc) {
+        GAWK_STAR_UNMAPPED (
+            ALIGNMENT.out.star_log.map { _meta, log -> log }.collect().map { logs -> [ [id: 'star_unmapped'], logs, 'tsv' ] },
+            file("${projectDir}/assets/awk/star_unmapped_mqc.awk", checkIfExists: true),
+            false
+        )
+        ch_multiqc_files = channel.empty()
+            .mix(PREPROCESSING.out.fastqc_zip.map { _meta, f -> f })
+            .mix(PREPROCESSING.out.cutadapt_log.map { _meta, f -> f })
+            .mix(PREPROCESSING.out.umi_log.map { _meta, f -> f })
+            .mix(ALIGNMENT.out.star_log.map { _meta, f -> f })
+            .mix(ALIGNMENT.out.dedup_log.map { _meta, f -> f })
+            .mix(GAWK_STAR_UNMAPPED.out.output.map { _meta, f -> f })
+            .mix(ch_versions_yml)
+            .flatten()
+            .collect()
+        ch_multiqc_config = [ file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true) ]
+            + (params.multiqc_config ? [ file(params.multiqc_config, checkIfExists: true) ] : [])
+        MULTIQC ( ch_multiqc_files.map { files -> [ [id: 'rnadegradome'], files, ch_multiqc_config, [], [], [] ] } )
     }
 }

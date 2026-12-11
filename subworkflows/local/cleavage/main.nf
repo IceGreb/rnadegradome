@@ -4,8 +4,8 @@
 */
 
 include { SRNA_SHUFFLE                } from '../../../modules/local/srna_shuffle/main'
-include { GSTAR as GSTAR_REAL         } from '../../../modules/local/gstar/main'
-include { GSTAR as GSTAR_SHUFFLED     } from '../../../modules/local/gstar/main'
+include { GSTAR as GSTAR_REAL         } from '../../../modules/nf-core/gstar/main'
+include { GSTAR as GSTAR_SHUFFLED     } from '../../../modules/nf-core/gstar/main'
 include { GAWK as GAWK_GSTAR_REAL     } from '../../../modules/nf-core/gawk/main'
 include { GAWK as GAWK_GSTAR_SHUFFLED } from '../../../modules/nf-core/gawk/main'
 include { CLEAVAGE_WINDOW             } from '../../../modules/local/cleavage_window/main'

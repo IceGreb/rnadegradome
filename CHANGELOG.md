@@ -30,6 +30,8 @@
 
 - `--srna_fasta` needs `--srna_table` (sRNA, class, family); the run stops at start without it (DL-106).
 - GSTAr comes from bioconda (`gstar` 1.0); `--gstar` (path to `GSTAr.pl`) removed. The local `GSTAR` module is a copy of the module proposed to nf-core/modules; slice sites are extracted by nf-core `GAWK`, sorted so the output is stable across runs (DL-107).
+- GSTAr now runs through the nf-core `gstar` module (nf-core/modules#14459, `b2f13b0`); the local copy is removed. `-q` moved from the module script to `ext.args` (`-q -t -a`). The module trims FASTA headers to the first word and unwraps sRNA sequences; on the nanoPARE test sRNAs (587 vs 379 transcripts) slice sites are byte-identical to the local module, raw GSTAr rows differ only in order.
+- QC report (DL-118): FastQC on raw and trimmed reads (`fastqc/raw/`, `fastqc/trimmed/`), MultiQC (`multiqc/`) with FastQC, cutadapt, UMI-tools, STAR and a custom general-stats table of STAR "unmapped: too short" / "too many mismatches" (DL-082; warning colour above 30 % / 10 %, provisional, set in `assets/multiqc_config.yml`). Software versions from the `versions` topic go to `pipeline_info/rnadegradome_software_mqc_versions.yml` and the report. New params `skip_fastqc`, `skip_multiqc`, `multiqc_config`, `multiqc_title`.
 
 ### Changed (03/12)
 

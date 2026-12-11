@@ -295,6 +295,33 @@
                 }
             }
         },
+        "qc_options": {
+            "title": "QC and report options",
+            "type": "object",
+            "description": "FastQC and MultiQC (DL-118).",
+            "properties": {
+                "skip_fastqc": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Skip FastQC on raw and trimmed reads."
+                },
+                "skip_multiqc": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Skip the MultiQC report."
+                },
+                "multiqc_config": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.ya?ml$",
+                    "description": "MultiQC config applied after assets/multiqc_config.yml (e.g. other warning levels)."
+                },
+                "multiqc_title": {
+                    "type": "string",
+                    "description": "Title of the MultiQC report."
+                }
+            }
+        },
         "institutional_options": {
             "title": "Cluster options",
             "type": "object",
@@ -331,6 +358,9 @@
         },
         {
             "$ref": "#/$defs/preprocessing_alignment_options"
+        },
+        {
+            "$ref": "#/$defs/qc_options"
         },
         {
             "$ref": "#/$defs/classification_cleavage_options"
