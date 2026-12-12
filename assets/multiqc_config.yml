@@ -37,6 +37,11 @@ table_cond_formatting_rules:
   custom_content_star_unmapped-star_mismatches_pct:
     warn:
       - gt: 10
+  # cap fraction (DL-078): TSS uG % (no rRNA) / internal uG %. Provisional: honeybee TG1/TG6 ~10,
+  # low TG4/TG5 5-6 (hybrid run, 17/11); Arabidopsis test set ~17
+  cap_fraction-tss_internal_ratio:
+    warn:
+      - lt: 8
 
 extra_fn_clean_exts:
   - "_raw"

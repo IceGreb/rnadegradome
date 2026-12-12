@@ -319,6 +319,15 @@
                 "multiqc_title": {
                     "type": "string",
                     "description": "Title of the MultiQC report."
+                },
+                "skip_cap_qc": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Skip the library cap-fraction QC (DL-078): uG / 5P in TSS windows, internal exons and mitochondria, rRNA share."
+                },
+                "mito_name": {
+                    "type": "string",
+                    "description": "Mitochondrial sequence name for the cap-fraction QC. Default: a GFF region with genome=mitochondrion, else chrM/MT/M/mito."
                 }
             }
         },

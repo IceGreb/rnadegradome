@@ -1,0 +1,43 @@
+# id: 'cap_fraction'
+# section_name: 'Cap fraction'
+# description: 'uG as % of 5P reads (DL-078): annotated TSS ±50 nt of one transcript per gene (all reads, unique reads, without windows within 10 kb of rRNA), internal exon positions (> 500 nt from a transcript start), mitochondria; TSS (no rRNA) / internal ratio; share of 5P reads on annotated rRNA (DL-084). Warning colours are QC flags only.'
+# plot_type: 'table'
+# pconfig:
+#     id: 'cap_fraction_table'
+#     namespace: 'Cap fraction'
+# headers:
+#     tss_ug_pct:
+#         title: 'TSS uG %'
+#         description: 'uG / 5P in TSS windows, all reads'
+#         suffix: '%'
+#         format: '{:,.1f}'
+#     tss_unique_ug_pct:
+#         title: 'TSS uG % (unique)'
+#         description: 'uG / 5P in TSS windows, unique reads only'
+#         suffix: '%'
+#         format: '{:,.1f}'
+#     tss_no_rrna_ug_pct:
+#         title: 'TSS uG % (no rRNA)'
+#         description: 'uG / 5P in TSS windows further than 10 kb from annotated rRNA'
+#         suffix: '%'
+#         format: '{:,.1f}'
+#     internal_ug_pct:
+#         title: 'Internal uG %'
+#         description: 'uG / 5P at internal exon positions (background)'
+#         suffix: '%'
+#         format: '{:,.1f}'
+#     mito_ug_pct:
+#         title: 'Mito uG %'
+#         description: 'uG / 5P on the mitochondrial sequence (background; NA if none found)'
+#         suffix: '%'
+#         format: '{:,.1f}'
+#     tss_internal_ratio:
+#         title: 'TSS / internal'
+#         description: 'TSS uG % (no rRNA) divided by internal uG %; warning below 8 (provisional)'
+#         format: '{:,.1f}'
+#     rrna_5p_pct:
+#         title: 'rRNA 5P %'
+#         description: 'Share of 5P reads on annotated rRNA'
+#         suffix: '%'
+#         format: '{:,.1f}'
+Sample	tss_ug_pct	tss_unique_ug_pct	tss_no_rrna_ug_pct	internal_ug_pct	mito_ug_pct	tss_internal_ratio	rrna_5p_pct

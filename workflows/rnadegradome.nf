@@ -24,6 +24,9 @@ include { CLASSIFICATION    } from '../subworkflows/local/classification/main'
 include { CAP_MASKING       } from '../subworkflows/local/cap_masking/main'
 include { CLEAVAGE          } from '../subworkflows/local/cleavage/main'
 include { GAWK as GAWK_STAR_UNMAPPED } from '../modules/nf-core/gawk/main'
+include { END_COUNTS as END_COUNTS_UNIQUE } from '../modules/local/end_counts/main'
+include { CAP_QC_REGIONS    } from '../modules/local/cap_qc_regions/main'
+include { CAP_FRACTION_QC   } from '../modules/local/cap_fraction_qc/main'
 include { MULTIQC           } from '../modules/nf-core/multiqc/main'
 
 // versions topic -> MultiQC software versions YAML (process: {tool: version})
@@ -125,6 +128,29 @@ workflow RNADEGRADOME {
         .map { rows -> versionsToYaml(rows) }
         .collectFile(name: 'rnadegradome_software_mqc_versions.yml', storeDir: "${params.outdir}/pipeline_info")
 
+    // library cap-fraction QC (DL-078, DL-084)
+    ch_cap_qc = channel.empty()
+    if (!params.skip_cap_qc) {
+        ch_fasta_fai = PREPARE_GENOME.out.fasta.join(PREPARE_GENOME.out.fai).first()
+        END_COUNTS_UNIQUE ( ALIGNMENT.out.bam.filter { meta, _bam -> meta.library == '5P' }, ch_fasta_fai )
+        CAP_QC_REGIONS (
+            PREPARE_GENOME.out.table,
+            [ [id: 'annotation'], file(params.gtf ?: params.gff, checkIfExists: true) ],
+            PREPARE_GENOME.out.fai
+        )
+        ch_tracks = END_COUNTS.out.ends.join(END_COUNTS.out.cap)
+            .join(END_COUNTS_UNIQUE.out.ends.join(END_COUNTS_UNIQUE.out.cap))
+        CAP_FRACTION_QC ( ch_tracks, CAP_QC_REGIONS.out.regions.first() )
+        ch_cap_qc = CAP_FRACTION_QC.out.row
+            .map { _meta, row -> row }
+            .collectFile(
+                name: 'cap_fraction_mqc.tsv',
+                seed: file("${projectDir}/assets/cap_fraction_mqc_header.txt", checkIfExists: true).text,
+                sort: true,
+                storeDir: "${params.outdir}/qc"
+            )
+    }
+
     if (!params.skip_multiqc) {
         GAWK_STAR_UNMAPPED (
             ALIGNMENT.out.star_log.map { _meta, log -> log }.collect().map { logs -> [ [id: 'star_unmapped'], logs, 'tsv' ] },
@@ -138,6 +164,7 @@ workflow RNADEGRADOME {
             .mix(ALIGNMENT.out.star_log.map { _meta, f -> f })
             .mix(ALIGNMENT.out.dedup_log.map { _meta, f -> f })
             .mix(GAWK_STAR_UNMAPPED.out.output.map { _meta, f -> f })
+            .mix(ch_cap_qc)
             .mix(ch_versions_yml)
             .flatten()
             .collect()
