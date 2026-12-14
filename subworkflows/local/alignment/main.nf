@@ -10,6 +10,7 @@ include { SAMTOOLS_VIEW as SAMTOOLS_VIEW_HI1     } from '../../../modules/nf-cor
 include { UMITOOLS_DEDUP                         } from '../../../modules/nf-core/umitools/dedup/main'
 include { KEEP_READS                             } from '../../../modules/local/keep_reads/main'
 include { SAMTOOLS_SORT as SAMTOOLS_SORT_NAME    } from '../../../modules/nf-core/samtools/sort/main'
+include { SAMTOOLS_SORT as SAMTOOLS_SORT_PUBLISH } from '../../../modules/nf-core/samtools/sort/main'
 
 workflow ALIGNMENT {
     take:
@@ -46,9 +47,14 @@ workflow ALIGNMENT {
     UMITOOLS_DEDUP ( SAMTOOLS_VIEW_HI1.out.bam.join(SAMTOOLS_VIEW_HI1.out.bai), true )
     KEEP_READS ( SAMTOOLS_SORT.out.bam.join(UMITOOLS_DEDUP.out.bam) )
     SAMTOOLS_SORT_NAME ( KEEP_READS.out.bam, [[], [], []], '' )
+    ch_final = SAMTOOLS_SORT_NAME.out.bam.mix(ch_dedup.other)
+
+    // published copy: coordinate order + index, the same alignments END_COUNTS reads (DL-119)
+    SAMTOOLS_SORT_PUBLISH ( ch_final, [[], [], []], 'bai' )
 
     emit:
-    bam          = SAMTOOLS_SORT_NAME.out.bam.mix(ch_dedup.other) // [ meta, bam ] alignments of a read adjacent
+    bam          = ch_final // [ meta, bam ] alignments of a read adjacent
+    bam_sorted   = SAMTOOLS_SORT_PUBLISH.out.bam.join(SAMTOOLS_SORT_PUBLISH.out.index) // [ meta, bam, bai ]
     star_log     = STAR_ALIGN.out.log_final
     dedup_log    = UMITOOLS_DEDUP.out.log
     intron_max   = ch_intron_max

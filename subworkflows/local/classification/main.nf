@@ -6,6 +6,7 @@
 include { REPLICABLE_REGIONS } from '../../../modules/local/replicable_regions/main'
 include { CAP_CLASS          } from '../../../modules/local/cap_class/main'
 include { CLASSIFY_FEATURES  } from '../../../modules/local/classify_features/main'
+include { GENE_COUNTS        } from '../../../modules/local/gene_counts/main'
 
 workflow CLASSIFICATION {
     take:
@@ -35,9 +36,17 @@ workflow CLASSIFICATION {
         exons_by_gene
     )
 
+    // per-gene counts (DL-121): TSO-masked 5P tracks of the condition, sample order kept with the names
+    ch_count_tracks = masked
+        .map { meta, p, m, _up, _um -> [ [ id: meta.condition, condition: meta.condition ], [ meta.sample, p, m ] ] }
+        .groupTuple()
+        .map { meta, reps -> def r = reps.sort { x -> x[0] }; [ meta, r*.getAt(0), r*.getAt(1), r*.getAt(2) ] }
+    GENE_COUNTS ( CLASSIFY_FEATURES.out.capped.join(ch_count_tracks), exons_by_gene )
+
     emit:
     sums        = CAP_CLASS.out.sums          // [ meta, 5P sum plus, 5P sum minus ] per condition
     capped      = CAP_CLASS.out.capped        // [ meta, capped.bed ]
     features    = CLASSIFY_FEATURES.out.features
     stats       = CAP_CLASS.out.stats
+    counts      = GENE_COUNTS.out.capped.join(GENE_COUNTS.out.noncapped) // [ meta, capped.counts.tsv, noncapped.counts.tsv ]
 }

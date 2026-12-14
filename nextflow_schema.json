@@ -198,6 +198,11 @@
                     "default": false,
                     "description": "Also write per-nucleotide coverage bedgraphs (QC only)."
                 },
+                "write_density": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Also write the kde-peaks density bedgraphs (end_graph/features/; large)."
+                },
                 "scale_factor_buffer": {
                     "type": "integer",
                     "default": 100,
