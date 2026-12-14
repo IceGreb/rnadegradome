@@ -194,6 +194,7 @@ workflow RNADEGRADOME {
         ch_multiqc_files = channel.empty()
             .mix(PREPROCESSING.out.fastqc_zip.map { _meta, f -> f })
             .mix(PREPROCESSING.out.cutadapt_log.map { _meta, f -> f })
+            .mix(PREPROCESSING.out.fastp_json.map { _meta, f -> f })
             .mix(PREPROCESSING.out.umi_log.map { _meta, f -> f })
             .mix(ALIGNMENT.out.star_log.map { _meta, f -> f })
             .mix(ALIGNMENT.out.dedup_log.map { _meta, f -> f })

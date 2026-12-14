@@ -53,6 +53,12 @@ Set `--adapters` only for libraries made with a different chemistry (fragmentati
 
 BODY reads are never trimmed at the 5′ end. In some libraries made outside the nanoPARE protocol (e.g. GenXPro), 10–16 % of BODY reads start with adapter sequence; they fail alignment and STAR reports them as "too short". This is intended: they may come from RNA 5′ ends, and in BODY they would be subtracted from the 5P signal at transcription starts.
 
+## Low-complexity filter (`--low_complexity_filter`, off)
+
+Drops low-complexity 5P reads after adapter trimming, with fastp (`--complexity_threshold`, default 30 %: the share of bases that differ from the next base). Off by default, as nanoPARE (`--icomp 0`); BODY reads are never filtered. fastp only filters here: its adapter, quality, length and poly-G trimming are switched off. Reports in `trimming/fastp/` and MultiQC.
+
+This is not nanoPARE's I-complexity, and the paper's `--icomp 0.15` has no equivalent threshold. On the nanoPARE test reads `--icomp 0.15` drops nothing while 0.20 drops 20–62 %, because I-complexity divided by read length falls as reads get longer; fastp's score does not depend on length. At 30 % fastp drops 5–59 reads per test library, mostly poly-A–like reads.
+
 ## Alignment settings (`--star_preset`)
 
 | Preset | Mismatches | Intron limit | Use for |

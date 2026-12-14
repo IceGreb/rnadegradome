@@ -118,6 +118,18 @@
                     "type": "boolean",
                     "description": "Trim poly-A tails from the 3' end of reads (cutadapt --poly-a), all libraries."
                 },
+                "low_complexity_filter": {
+                    "type": "boolean",
+                    "description": "Drop low-complexity 5P reads after trimming (fastp --low_complexity_filter). Off by default, as nanoPARE (--icomp 0).",
+                    "help_text": "fastp's complexity is the share of bases that differ from the next base; it is not nanoPARE's I-complexity, so the paper's --icomp 0.15 has no equivalent threshold here. BODY reads are never filtered (as nanoPARE)."
+                },
+                "complexity_threshold": {
+                    "type": "integer",
+                    "default": 30,
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "fastp complexity threshold in percent (fastp default 30); reads below it are dropped. Used only with --low_complexity_filter."
+                },
                 "remove_ribo_rna": {
                     "type": "boolean",
                     "description": "Remove rRNA reads before alignment (not available yet)."
