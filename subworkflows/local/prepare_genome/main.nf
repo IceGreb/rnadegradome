@@ -23,7 +23,7 @@ workflow PREPARE_GENOME {
     fasta           // file: genome FASTA
     annotation      // file: GTF or GFF3
     star_index      // file or null: pre-built STAR index directory
-    tso_mask_motifs // file: CSV with columns motif,mismatches
+    tso_mask_motifs // file: CSV with columns motif,mismatches; [] with --skip_tso_mask
 
     main:
     ch_fasta = channel.value([ [id: fasta.baseName], fasta ])
@@ -44,21 +44,25 @@ workflow PREPARE_GENOME {
     }
 
     // 3. TSO strand-invasion mask: one seqkit call per mismatch level, then merged and sorted
-    ch_motif_groups = channel.fromPath(tso_mask_motifs)
-        .splitCsv(header: true)
-        .map { row -> [ row.mismatches as Integer, row.motif ] }
-        .groupTuple()
-    SEQKIT_LOCATE (
-        ch_fasta.combine(ch_motif_groups).map { meta, fa, mm, motifs ->
-            [ meta + [mismatches: mm], fa, motifs.join(',') ]
-        }
-    )
-    ch_mask_unsorted = SEQKIT_LOCATE.out.bed
-        .map { _meta, bed -> bed }
-        .collectFile(name: "tso_mask.unsorted.bed")
-        .combine(ch_fasta)
-        .map { bed, meta, _fa -> [ meta, bed ] }
-    BEDTOOLS_SORT_MASK ( ch_mask_unsorted, [] )
+    ch_tso_mask = channel.empty()
+    if (tso_mask_motifs) {
+        ch_motif_groups = channel.fromPath(tso_mask_motifs)
+            .splitCsv(header: true)
+            .map { row -> [ row.mismatches as Integer, row.motif ] }
+            .groupTuple()
+        SEQKIT_LOCATE (
+            ch_fasta.combine(ch_motif_groups).map { meta, fa, mm, motifs ->
+                [ meta + [mismatches: mm], fa, motifs.join(',') ]
+            }
+        )
+        ch_mask_unsorted = SEQKIT_LOCATE.out.bed
+            .map { _meta, bed -> bed }
+            .collectFile(name: "tso_mask.unsorted.bed")
+            .combine(ch_fasta)
+            .map { bed, meta, _fa -> [ meta, bed ] }
+        BEDTOOLS_SORT_MASK ( ch_mask_unsorted, [] )
+        ch_tso_mask = BEDTOOLS_SORT_MASK.out.sorted
+    }
 
     // 4. Transcriptome FASTA
     GFFREAD_TRANSCRIPTOME ( ch_gtf, fasta )
@@ -84,7 +88,7 @@ workflow PREPARE_GENOME {
     sizes             = SAMTOOLS_FAIDX.out.sizes          // [ meta, sizes ]
     gtf               = ch_gtf                            // [ meta, gtf ]
     star_index        = ch_star_index                     // [ meta, dir ]
-    tso_mask          = BEDTOOLS_SORT_MASK.out.sorted     // [ meta, bed ]
+    tso_mask          = ch_tso_mask                       // [ meta, bed ]; empty with --skip_tso_mask
     transcriptome     = GFFREAD_TRANSCRIPTOME.out.gffread_fasta // [ meta, fasta ]
     exons_by_gene     = BEDTOOLS_MERGE_EXONS.out.bed      // [ meta, bed ]
     terminal_exons    = BEDTOOLS_MERGE_TERMINAL.out.bed   // [ meta, bed ]

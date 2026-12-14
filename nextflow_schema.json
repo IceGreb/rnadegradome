@@ -63,8 +63,15 @@
                 "tso_mask_motifs": {
                     "type": "string",
                     "format": "file-path",
-                    "default": "${projectDir}/assets/tso_mask_motifs.csv",
-                    "description": "CSV (motif,mismatches) of TSO strand-invasion motifs to mask."
+                    "exists": true,
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "CSV (motif,mismatches) of TSO strand-invasion motifs to mask, chosen for the library's template-switching oligo. Required unless --skip_tso_mask.",
+                    "help_text": "The motifs follow from the 3' end of the TSO used to make the 5P library, not from the genome, so there is no default. assets/tso_mask_motifs_nanopare.csv is nanoPARE's list for its Smart-seq2 TSO (...GTACrGrG+G). See README, 'TSO mask'."
+                },
+                "skip_tso_mask": {
+                    "type": "boolean",
+                    "description": "Do not mask TSO strand-invasion positions. Only for 5P libraries made without template switching.",
+                    "help_text": "Reads trimmed by the sequencing facility are not a reason to skip: strand invasion happens in the cDNA, so the false 5' ends stay after trimming."
                 },
                 "save_reference": {
                     "type": "boolean",
@@ -329,6 +336,11 @@
                     "type": "boolean",
                     "default": false,
                     "description": "Skip the library cap-fraction QC (DL-078): uG / 5P in TSS windows, internal exons and mitochondria, rRNA share."
+                },
+                "skip_plots": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Skip the results plots (DL-124): feature classes, cap fraction and, with --srna_fasta, cleavage-site plots per condition."
                 },
                 "mito_name": {
                     "type": "string",

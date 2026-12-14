@@ -62,5 +62,10 @@ workflow CLEAVAGE {
 
     emit:
     significant = CLEAVAGE_STATS.out.significant
+    tables      = CLEAVAGE_STATS.out.detected            // [ meta, [ detected, significant, window_tests, shuffled_values tables ] ] per sample
+        .join(CLEAVAGE_STATS.out.significant)
+        .join(CLEAVAGE_STATS.out.window_tests)
+        .join(CLEAVAGE_STATS.out.shuffled_values)
+        .map { meta, d, s, w, v -> [ meta, [ d, s, w, v ].flatten() ] }
     stats       = CLEAVAGE_STATS.out.stats.mix(SRNA_SHUFFLE.out.stats)
 }

@@ -11,6 +11,7 @@
       5 CLASSIFICATION    replicate merge, capped / noncapped
       6 CAP_MASKING       cap masking, genome → transcript coordinates
       7 CLEAVAGE          optional: sRNA target prediction and cleavage statistics
+      8 PLOT_RESULTS      results plots per condition (skip with --skip_plots)
 ----------------------------------------------------------------------------------------
 */
 
@@ -27,6 +28,7 @@ include { GAWK as GAWK_STAR_UNMAPPED } from '../modules/nf-core/gawk/main'
 include { END_COUNTS as END_COUNTS_UNIQUE } from '../modules/local/end_counts/main'
 include { CAP_QC_REGIONS    } from '../modules/local/cap_qc_regions/main'
 include { CAP_FRACTION_QC   } from '../modules/local/cap_fraction_qc/main'
+include { PLOT_RESULTS      } from '../modules/local/plot_results/main'
 include { MULTIQC           } from '../modules/nf-core/multiqc/main'
 
 // versions topic -> MultiQC software versions YAML (process: {tool: version})
@@ -70,6 +72,15 @@ workflow RNADEGRADOME {
     if (!params.gtf && !params.gff) {
         error("One of --gtf or --gff is required")
     }
+    // TSO motifs depend on the library's oligo, not the genome: no default (DL-120)
+    if (params.skip_tso_mask && params.tso_mask_motifs) {
+        error("Give either --tso_mask_motifs or --skip_tso_mask, not both")
+    }
+    if (!params.skip_tso_mask && !params.tso_mask_motifs) {
+        error("--tso_mask_motifs is required: a CSV (motif,mismatches) for the TSO used to make the 5P libraries " +
+            "(nanoPARE's Smart-seq2 TSO: assets/tso_mask_motifs_nanopare.csv). " +
+            "Use --skip_tso_mask only for libraries made without template switching.")
+    }
 
     ch_samplesheet = channel.fromList(
         parseSamplesheet(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
@@ -81,7 +92,7 @@ workflow RNADEGRADOME {
         file(params.fasta, checkIfExists: true),
         file(params.gtf ?: params.gff, checkIfExists: true),
         params.star_index ? file(params.star_index, checkIfExists: true) : null,
-        file(params.tso_mask_motifs, checkIfExists: true)
+        params.skip_tso_mask ? [] : file(params.tso_mask_motifs, checkIfExists: true)
     )
 
     // 1-2. Trimming, alignment, UMI dedup
@@ -97,7 +108,8 @@ workflow RNADEGRADOME {
         END_COUNTS.out.cap,
         PREPARE_GENOME.out.tso_mask,
         PREPARE_GENOME.out.table,
-        PREPARE_GENOME.out.sizes
+        PREPARE_GENOME.out.sizes,
+        params.skip_tso_mask
     )
 
     // 5. Replicable features, capped / noncapped, classes per condition
@@ -117,8 +129,30 @@ workflow RNADEGRADOME {
     CAP_MASKING ( CLASSIFICATION.out.sums, CLASSIFICATION.out.capped, ch_capmask_input, PREPARE_GENOME.out.table )
 
     // 7. Cleavage sites (optional)
+    ch_cleavage_tables = channel.empty()
     if (params.srna_fasta) {
         CLEAVAGE ( CAP_MASKING.out.bedgraph, PREPARE_GENOME.out.transcriptome )
+        ch_cleavage_tables = CLEAVAGE.out.tables
+    }
+
+    // 8. Results plots per condition, replicates side by side (DL-124)
+    ch_plots_mqc = channel.empty()
+    if (!params.skip_plots) {
+        ch_plot_input = params.srna_fasta
+            ? CLASSIFICATION.out.classified.join(
+                ch_cleavage_tables
+                    .map { meta, tables -> [ [ id: meta.condition, condition: meta.condition ], tables ] }
+                    .groupTuple()
+                    .map { meta, tables -> [ meta, tables.flatten() ] }
+            )
+            : CLASSIFICATION.out.classified.map { meta, capped, noncapped -> [ meta, capped, noncapped, [] ] }
+        PLOT_RESULTS ( ch_plot_input )
+        // one MultiQC table per plot, conditions as rows
+        ch_plots_mqc = PLOT_RESULTS.out.mqc
+            .flatMap { _meta, files -> [ files ].flatten() }
+            .collectFile(keepHeader: true, sort: true, storeDir: "${params.outdir}/plots") { f ->
+                [ f.name.tokenize('.')[-2] + '.tsv', f ] // <condition>.feature_classes_mqc.tsv -> feature_classes_mqc.tsv
+            }
     }
 
     // QC report (DL-118)
@@ -165,6 +199,7 @@ workflow RNADEGRADOME {
             .mix(ALIGNMENT.out.dedup_log.map { _meta, f -> f })
             .mix(GAWK_STAR_UNMAPPED.out.output.map { _meta, f -> f })
             .mix(ch_cap_qc)
+            .mix(ch_plots_mqc)
             .mix(ch_versions_yml)
             .flatten()
             .collect()

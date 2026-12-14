@@ -28,6 +28,8 @@ process SRNA_SHUFFLE {
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.shuffled.fa ${prefix}.srna-shuffle.stats.json
+    # one record: an empty FASTA gives no chunks downstream and CLEAVAGE_STATS would never run
+    printf '>stub_shuffled_1\nUGACAGAAGAGAGUGAGCAC\n' > ${prefix}.shuffled.fa
+    touch ${prefix}.srna-shuffle.stats.json
     """
 }

@@ -47,6 +47,7 @@ workflow CLASSIFICATION {
     sums        = CAP_CLASS.out.sums          // [ meta, 5P sum plus, 5P sum minus ] per condition
     capped      = CAP_CLASS.out.capped        // [ meta, capped.bed ]
     features    = CLASSIFY_FEATURES.out.features
+    classified  = CLASSIFY_FEATURES.out.capped.join(CLASSIFY_FEATURES.out.noncapped) // [ meta, capped.classified.bed, noncapped.classified.bed ]
     stats       = CAP_CLASS.out.stats
     counts      = GENE_COUNTS.out.capped.join(GENE_COUNTS.out.noncapped) // [ meta, capped.counts.tsv, noncapped.counts.tsv ]
 }

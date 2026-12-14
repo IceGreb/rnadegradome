@@ -66,6 +66,30 @@ With `nanopare`, reads from divergent samples fail STAR's mismatch filter and ar
 `--star_preset divergent`. Both presets keep 5P reads local (`--alignEndsType Local`,
 ≥ 90 % of the read aligned) so the cap G stays soft-clipped.
 
+Paired-end 5P libraries are also aligned local. **This differs from nanoPARE**, which aligns every
+paired-end library end-to-end: the cap G then becomes a mismatch or makes the read fail, and the
+library has no cap signal (no capped features). `--nanopare_compat` keeps the original setting;
+degrseq's compat mode accepts single-end input only. BODY libraries stay end-to-end.
+Paired-end 5P has so far been checked only on synthetic pairs made from single-end test reads
+(cap signal kept with local alignment, lost end-to-end); it has not been run on real paired-end 5P data.
+
+## TSO mask (`--tso_mask_motifs`, required)
+
+5P libraries are made by template switching: an oligo (the TSO) primes the second cDNA strand at the RNA's 5′ end. The TSO can also pair inside a cDNA where the RNA has a G-rich stretch ("strand invasion"); the read then starts just after that stretch and looks like a real 5′ end. The pipeline removes 5P counts at the nucleotide after each such motif in the genome, as nanoPARE does.
+
+The motifs follow from the 3′ end of the TSO used to make the library, not from the genome, so there is no default. Give a CSV with columns `motif,mismatches`:
+
+```csv
+motif,mismatches
+GGG,0
+CAGG,0
+ACGGG,1
+```
+
+`assets/tso_mask_motifs_nanopare.csv` is nanoPARE's list for its Smart-seq2 TSO (`…GTACrGrG+G`); the test profile uses it. For another kit, ask the provider for the TSO sequence and derive the motifs from its 3′ end. The masked tracks are in `<outdir>/end_graph/masked/`.
+
+`--skip_tso_mask` turns the mask off. Use it only for libraries made without template switching (e.g. adapter-ligation PARE or degradome libraries). Reads trimmed by the sequencing facility still need the mask: strand invasion happens in the cDNA, so the false 5′ ends stay after trimming.
+
 ## Cleavage sites (optional)
 
 Give both to switch on small RNA target cleavage (EndCut):
@@ -77,6 +101,20 @@ Give both to switch on small RNA target cleavage (EndCut):
 
 Optional annotation: `--srna_precursors`, `--validated_targets`, `--gene_aliases`.
 Target sites are predicted with GSTAr (bioconda `gstar`).
+
+## Plots (`plots/`)
+
+One set per condition; `--skip_plots` turns them off. Results are per 5P library, as in nanoPARE's EndCut: replicates are shown side by side, never summed.
+
+| Plot | Made from | Per |
+|---|---|---|
+| `<condition>.feature_classes.pdf`: 5′ end features by annotation class, capped vs noncapped (also in MultiQC) | `end_class/<condition>.{capped,noncapped}.classified.bed` | condition |
+| `<condition>.cap_fraction.pdf`: uG / 5P per feature, `--min_uug` drawn as a line | same files | condition |
+| `<condition>.significant_sites.pdf`: significant sites per small RNA, one bar per replicate (counts per class also in MultiQC) | `cleavage/<sample>.<class>.significant_sites.tsv` | condition |
+| `<sample>.<class>.volcano.pdf`: fold change vs adjusted p, significant sites labelled | `cleavage/<sample>.<class>.detected_sites.tsv` | sample and sRNA class |
+| `<sample>.<class>.w<window>.ecdf.pdf`: nanoPARE's ECDF plots (fold change, Allen score; real sites against shuffled sRNAs), one page per small RNA | `cleavage/<sample>.<class>.{window_tests,shuffled_values}.tsv` | sample, sRNA class and window |
+
+The last three need `--srna_fasta`.
 
 ## Repository layout
 

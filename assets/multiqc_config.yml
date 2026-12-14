@@ -43,6 +43,24 @@ table_cond_formatting_rules:
     warn:
       - lt: 8
 
+# results plots (DL-124): one row per condition (and capped / noncapped)
+custom_data:
+  feature_classes:
+    section_name: "Feature classes"
+    description: "5' end features per condition by annotation class (S single-exon gene, P 5'-terminal exon, D other exon, U upstream, I intron, A antisense exon, IA antisense intron, N no gene). PDFs in plots/."
+    plot_type: "bargraph"
+    pconfig:
+      id: "feature_classes_bargraph"
+      title: "Feature classes"
+      ylab: "Features"
+  significant_sites:
+    section_name: "Significant cleavage sites"
+    description: "Significant sRNA cleavage sites per 5P library and sRNA class (--fc_min, --padj_max). Per-sRNA bars, fold change vs adjusted p and ECDF pages in plots/."
+    plot_type: "table"
+    pconfig:
+      id: "significant_sites_table"
+      namespace: "Significant sites"
+
 extra_fn_clean_exts:
   - "_raw"
   - "_trimmed"

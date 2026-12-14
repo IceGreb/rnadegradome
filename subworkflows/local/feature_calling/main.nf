@@ -17,6 +17,7 @@ workflow FEATURE_CALLING {
     tso_mask // [ meta, bed ] motif hits (PREPARE_GENOME)
     table    // [ meta, gffread transcript table ]
     sizes    // [ meta, sizes ]
+    skip_tso_mask // boolean: libraries made without template switching (DL-120)
 
     main:
     ch_program = file("${projectDir}/assets/awk/tso_mask_positions.awk", checkIfExists: true)
@@ -32,10 +33,12 @@ workflow FEATURE_CALLING {
         .combine(ch_positions, by: 0)
         .map { _strand, meta, bg, pos -> [ meta, bg, pos ] }
     BEDTOOLS_SUBTRACT ( ch_tracks )
-    ch_masked = BEDTOOLS_SUBTRACT.out.bed
+    ch_subtracted = BEDTOOLS_SUBTRACT.out.bed
         .map { meta, bg -> [ meta - meta.subMap(['track', 'strand']), [ "${meta.track}_${meta.strand}", bg ] ] }
         .groupTuple(size: 4)
         .map { meta, pairs -> def m = pairs.collectEntries(); [ meta, m['5P_plus'], m['5P_minus'], m['uG_plus'], m['uG_minus'] ] }
+    // without a mask the 5P and cap tracks pass through unchanged
+    ch_masked = skip_tso_mask ? ch_five.join(cap) : ch_subtracted
 
     GENE_REGIONS ( table )
 
