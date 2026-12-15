@@ -3,6 +3,9 @@ process END_COUNTS {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d3/d306966cf2e617fb3892353b5d48e51c0b20fe3220158524e128df1fc57632c4/data'
+        : 'community.wave.seqera.io/library/degrseq:0.1.0--58ec54e1dc9aab9c'}"
 
     input:
     tuple val(meta), path(bam)

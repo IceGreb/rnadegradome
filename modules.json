@@ -75,6 +75,11 @@
             "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
             "installed_by": ["modules"]
           },
+          "sortmerna": {
+            "branch": "master",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+            "installed_by": ["modules"]
+          },
           "star/align": {
             "branch": "master",
             "git_sha": "2ea7b517421e97210c41585f2347ad113e643a12",

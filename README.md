@@ -108,6 +108,8 @@ Give both to switch on small RNA target cleavage (EndCut):
 Optional annotation: `--srna_precursors`, `--validated_targets`, `--gene_aliases`.
 Target sites are predicted with GSTAr (bioconda `gstar`).
 
+Each small RNA is compared with its own shuffled versions (`--n_shuffles`, default 1000). Keep the default for real analyses: with few shuffles many small RNAs have no shuffled site to compare with, get p = 1, and real targets are missed. The `test` profile uses 10 to stay short, so it reports no significant sites; add `--n_shuffles 1000` to see miR173 → TAS1C (AT2G39675) and TAS2 (AT2G39681).
+
 ## Plots (`plots/`)
 
 One set per condition; `--skip_plots` turns them off. Results are per 5P library, as in nanoPARE's EndCut: replicates are shown side by side, never summed.

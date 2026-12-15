@@ -1,12 +1,7 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/environment-schema.json
 channels:
   - conda-forge
   - bioconda
 dependencies:
-  - conda-forge::python=3.12
-  - conda-forge::numpy=2.5.4
-  - conda-forge::scipy=1.18.1
-  - bioconda::pysam=0.23.3
-  - conda-forge::pip
-  - pip:
-      # not on bioconda yet: pinned commit; numpy/scipy/pysam as degrseq uv.lock
-      - degrseq @ git+https://github.com/IceGreb/degrseq@0c0fc64a2d8471d63b9ada418ecfe11e96aa8c9b
+  - bioconda::degrseq=0.1.0

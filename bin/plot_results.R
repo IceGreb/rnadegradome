@@ -142,6 +142,10 @@ for (s in samples) for (cl in srna_classes) {
         for (r in sort(unique(tw$sRNA))) {
             t <- tw[tw$sRNA == r, ]
             sh <- shuf[shuf$window == w & shuf$sRNA == r, ]
+            if (nrow(sh) == 0) {
+                print(empty_plot(paste0("Detected ", r, " sites in ", s), paste0("window ", w, " nt; test n = ", nrow(t), "\nno shuffled sites to compare with: p = 1")))
+                next
+            }
             lab <- names_map[paste(t$Transcript, r)]
             t$label <- ifelse(is.na(lab) | lab == "" | lab == "NA", t$Transcript, paste0(t$Transcript, "/", lab))
             long_t <- rbind(
