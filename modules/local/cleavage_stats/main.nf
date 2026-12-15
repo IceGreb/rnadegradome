@@ -15,10 +15,10 @@ process CLEAVAGE_STATS {
     tuple val(meta5), path(gene_aliases)
 
     output:
-    tuple val(meta), path("${prefix}.*.detected_sites.tsv"), emit: detected
-    tuple val(meta), path("${prefix}.*.significant_sites.tsv"), emit: significant
-    tuple val(meta), path("${prefix}.*.window_tests.tsv"), emit: window_tests
-    tuple val(meta), path("${prefix}.*.shuffled_values.tsv"), emit: shuffled_values
+    tuple val(meta), path("${prefix}.{miRNA,tasiRNA}.detected_sites.tsv"), emit: detected
+    tuple val(meta), path("${prefix}.{miRNA,tasiRNA}.significant_sites.tsv"), emit: significant
+    tuple val(meta), path("${prefix}.{miRNA,tasiRNA}.window_tests.tsv"), emit: window_tests
+    tuple val(meta), path("${prefix}.{miRNA,tasiRNA}.shuffled_values.tsv"), emit: shuffled_values
     tuple val(meta), path("${prefix}.cleavage-stats.stats.json"), emit: stats
     tuple val("${task.process}"), val('degrseq'), eval('degrseq --version'), emit: versions_degrseq, topic: versions
 

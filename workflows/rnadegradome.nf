@@ -100,7 +100,7 @@ workflow RNADEGRADOME {
     ALIGNMENT ( PREPROCESSING.out.reads, PREPARE_GENOME.out.star_index, PREPARE_GENOME.out.gtf, PREPARE_GENOME.out.table )
 
     // 3. 5' end and cap counts
-    END_COUNTS ( ALIGNMENT.out.bam, PREPARE_GENOME.out.fasta.join(PREPARE_GENOME.out.fai).first() ) // join gives a queue channel
+    END_COUNTS ( ALIGNMENT.out.bam.map { meta, bam -> [ meta, bam, meta.library ] }, PREPARE_GENOME.out.fasta.join(PREPARE_GENOME.out.fai).first() ) // join gives a queue channel
 
     // 4. TSO mask, scale factor, features per sample
     FEATURE_CALLING (
@@ -150,7 +150,7 @@ workflow RNADEGRADOME {
         // one MultiQC table per plot, conditions as rows
         ch_plots_mqc = PLOT_RESULTS.out.mqc
             .flatMap { _meta, files -> [ files ].flatten() }
-            .collectFile(keepHeader: true, sort: true, storeDir: "${params.outdir}/plots") { f ->
+            .collectFile(keepHeader: true, sort: { f -> f.name }, storeDir: "${params.outdir}/plots") { f ->
                 [ f.name.tokenize('.')[-2] + '.tsv', f ] // <condition>.feature_classes_mqc.tsv -> feature_classes_mqc.tsv
             }
     }
@@ -166,7 +166,10 @@ workflow RNADEGRADOME {
     ch_cap_qc = channel.empty()
     if (!params.skip_cap_qc) {
         ch_fasta_fai = PREPARE_GENOME.out.fasta.join(PREPARE_GENOME.out.fai).first()
-        END_COUNTS_UNIQUE ( ALIGNMENT.out.bam.filter { meta, _bam -> meta.library == '5P' }, ch_fasta_fai )
+        END_COUNTS_UNIQUE (
+            ALIGNMENT.out.bam.filter { meta, _bam -> meta.library == '5P' }.map { meta, bam -> [ meta, bam, meta.library ] },
+            ch_fasta_fai
+        )
         CAP_QC_REGIONS (
             PREPARE_GENOME.out.table,
             [ [id: 'annotation'], file(params.gtf ?: params.gff, checkIfExists: true) ],
@@ -180,7 +183,7 @@ workflow RNADEGRADOME {
             .collectFile(
                 name: 'cap_fraction_mqc.tsv',
                 seed: file("${projectDir}/assets/cap_fraction_mqc_header.txt", checkIfExists: true).text,
-                sort: true,
+                sort: { f -> f.name },
                 storeDir: "${params.outdir}/qc"
             )
     }

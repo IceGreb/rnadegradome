@@ -16,7 +16,7 @@ process KDE_PEAKS {
 
     output:
     tuple val(meta), path("${prefix}.end_features.bed"), emit: features
-    tuple val(meta), path("${prefix}.density_*.bedgraph"), emit: density, optional: true
+    tuple val(meta), path("${prefix}.density_plus.bedgraph"), path("${prefix}.density_minus.bedgraph"), emit: density, optional: true
     tuple val(meta), path("${prefix}.kde-peaks.stats.json"), emit: stats
     tuple val("${task.process}"), val('degrseq'), eval('degrseq --version'), emit: versions_degrseq, topic: versions
 

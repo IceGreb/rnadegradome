@@ -24,7 +24,7 @@ workflow CLEAVAGE {
     def to_bed = file("${projectDir}/assets/awk/gstar_to_bed.awk", checkIfExists: true)
     ch_srna = channel.value([ [id: 'srna'], file(params.srna_fasta, checkIfExists: true) ])
 
-    SRNA_SHUFFLE ( ch_srna )
+    SRNA_SHUFFLE ( ch_srna, params.seed )
     GSTAR_REAL ( ch_srna, transcriptome )
     // combined layout (DL-101): GSTAr on chunks, sites pooled without set numbers (DL-050)
     GSTAR_SHUFFLED (

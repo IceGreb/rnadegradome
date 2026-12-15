@@ -9,9 +9,11 @@ process SRNA_SHUFFLE {
 
     input:
     tuple val(meta), path(fasta)
+    val seed // integer, or [] for the tool's default; --seed in ext.args wins
 
     output:
-    tuple val(meta), path("${prefix}*.shuffled.fa"), emit: fasta
+    tuple val(meta), path("${prefix}.shuffled.fa"), emit: fasta, optional: true // --layout combined (default)
+    tuple val(meta), path("${prefix}.[0-9]*.shuffled.fa"), emit: fasta_sets, optional: true // --layout per_set
     tuple val(meta), path("${prefix}.srna-shuffle.stats.json"), emit: stats
     tuple val("${task.process}"), val('degrseq'), eval('degrseq --version'), emit: versions_degrseq, topic: versions
 
@@ -19,12 +21,14 @@ process SRNA_SHUFFLE {
     task.ext.when == null || task.ext.when
 
     script:
-    def args   = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args     = task.ext.args ?: ''
+    def seed_arg = seed != [] && !args.contains('--seed') ? "--seed ${seed}" : ''
+    prefix       = task.ext.prefix ?: "${meta.id}"
     """
     degrseq srna-shuffle \\
         --fasta ${fasta} \\
         --prefix ${prefix} \\
+        ${seed_arg} \\
         ${args}
     """
 
