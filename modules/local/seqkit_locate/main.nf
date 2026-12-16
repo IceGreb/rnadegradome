@@ -20,13 +20,15 @@ process SEQKIT_LOCATE {
     script:
     def args   = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
+    // seqkit writes the hits of several patterns in varying order
     """
     seqkit locate \\
         ${args} \\
         -j ${task.cpus} \\
         -p '${patterns}' \\
         --bed \\
-        ${fasta} > ${prefix}.bed
+        ${fasta} \\
+        | LC_ALL=C sort -k1,1 -k2,2n -k3,3n -k6,6 -k4,4 > ${prefix}.bed
     """
 
     stub:

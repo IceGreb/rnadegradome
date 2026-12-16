@@ -57,7 +57,7 @@ workflow PREPARE_GENOME {
         )
         ch_mask_unsorted = SEQKIT_LOCATE.out.bed
             .map { _meta, bed -> bed }
-            .collectFile(name: "tso_mask.unsorted.bed")
+            .collectFile(name: "tso_mask.unsorted.bed", sort: { f -> f.name })
             .combine(ch_fasta)
             .map { bed, meta, _fa -> [ meta, bed ] }
         BEDTOOLS_SORT_MASK ( ch_mask_unsorted, [] )
