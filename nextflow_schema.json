@@ -41,19 +41,19 @@
                     "type": "string",
                     "format": "file-path",
                     "pattern": "^\\S+\\.f(ast|n)?a(\\.gz)?$",
-                    "description": "Genome FASTA."
+                    "description": "Genome FASTA, plain or gzipped (.gz)."
                 },
                 "gtf": {
                     "type": "string",
                     "format": "file-path",
                     "pattern": "^\\S+\\.gtf(\\.gz)?$",
-                    "description": "Annotation GTF (give --gtf or --gff). Normalised with gffread."
+                    "description": "Annotation GTF, plain or gzipped (give --gtf or --gff). Normalised with gffread."
                 },
                 "gff": {
                     "type": "string",
                     "format": "file-path",
                     "pattern": "^\\S+\\.gff3?(\\.gz)?$",
-                    "description": "Annotation GFF3 (give --gtf or --gff). Normalised with gffread."
+                    "description": "Annotation GFF3, plain or gzipped (give --gtf or --gff). Normalised with gffread."
                 },
                 "star_index": {
                     "type": "string",

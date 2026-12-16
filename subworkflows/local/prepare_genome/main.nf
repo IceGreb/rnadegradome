@@ -3,6 +3,7 @@
     Replaces nanoPARE_setup.sh (steps 1-5)
 */
 
+include { GUNZIP                                     } from '../../../modules/nf-core/gunzip/main'
 include { GFFREAD as GFFREAD_GTF                     } from '../../../modules/nf-core/gffread/main'
 include { GFFREAD as GFFREAD_TRANSCRIPTOME           } from '../../../modules/nf-core/gffread/main'
 include { SAMTOOLS_FAIDX                             } from '../../../modules/nf-core/samtools/faidx/main'
@@ -20,19 +21,31 @@ include { GAWK as GAWK_SINGLE_EXON_GENES             } from '../../../modules/nf
 
 workflow PREPARE_GENOME {
     take:
-    fasta           // file: genome FASTA
-    annotation      // file: GTF or GFF3
+    fasta           // file: genome FASTA, plain or .gz
+    annotation      // file: GTF or GFF3, plain or .gz
     star_index      // file or null: pre-built STAR index directory
     tso_mask_motifs // file: CSV with columns motif,mismatches; [] with --skip_tso_mask
 
     main:
-    ch_fasta = channel.value([ [id: fasta.baseName], fasta ])
+    // ids without .gz, so output names don't depend on the compression
+    def genome_id     = file(fasta.name - ~/\.gz$/).baseName
+    def annotation_id = file(annotation.name - ~/\.gz$/).baseName
+    def fasta_given   = fasta // closures below would see the emitted channel `fasta` instead
+
+    // 0. Unzip a .gz genome once: samtools faidx, STAR and end-counts need a plain file.
+    //    seqkit reads .gz; the gffread module and CAP_QC_REGIONS unzip the annotation on the fly
+    if (fasta.name.endsWith('.gz')) {
+        GUNZIP ( channel.value([ [id: genome_id], fasta ]) )
+        ch_fasta = GUNZIP.out.gunzip
+    } else {
+        ch_fasta = channel.value([ [id: genome_id], fasta ])
+    }
 
     // 1. Chromosome sizes (.fai, .sizes) -- nanoPARE length.table
     SAMTOOLS_FAIDX ( ch_fasta.map { meta, fa -> [ meta, fa, [] ] }, true )
 
     // Annotation normalised to GTF: standard gene_id / transcript_id for all consumers
-    GFFREAD_GTF ( channel.value([ [id: annotation.baseName], annotation ]), [] )
+    GFFREAD_GTF ( channel.value([ [id: annotation_id], annotation ]), [] )
     ch_gtf = GFFREAD_GTF.out.gtf
 
     // 2. STAR index (skipped when --star_index is given)
@@ -51,21 +64,20 @@ workflow PREPARE_GENOME {
             .map { row -> [ row.mismatches as Integer, row.motif ] }
             .groupTuple()
         SEQKIT_LOCATE (
-            ch_fasta.combine(ch_motif_groups).map { meta, fa, mm, motifs ->
-                [ meta + [mismatches: mm], fa, motifs.join(',') ]
+            ch_motif_groups.map { mm, motifs ->
+                [ [id: genome_id, mismatches: mm], fasta_given, motifs.join(',') ] // plain or .gz: no wait for GUNZIP
             }
         )
         ch_mask_unsorted = SEQKIT_LOCATE.out.bed
             .map { _meta, bed -> bed }
             .collectFile(name: "tso_mask.unsorted.bed", sort: { f -> f.name })
-            .combine(ch_fasta)
-            .map { bed, meta, _fa -> [ meta, bed ] }
+            .map { bed -> [ [id: genome_id], bed ] }
         BEDTOOLS_SORT_MASK ( ch_mask_unsorted, [] )
         ch_tso_mask = BEDTOOLS_SORT_MASK.out.sorted
     }
 
     // 4. Transcriptome FASTA
-    GFFREAD_TRANSCRIPTOME ( ch_gtf, fasta )
+    GFFREAD_TRANSCRIPTOME ( ch_gtf, ch_fasta.map { _meta, fa -> fa } )
 
     // 5. Annotation classes: gffread transcript table → exon BEDs (awk) → sort/merge per strand → single-exon genes (awk)
     GFFREAD_TABLE ( ch_gtf, [] )
@@ -83,7 +95,7 @@ workflow PREPARE_GENOME {
     )
 
     emit:
-    fasta             = ch_fasta                          // [ meta, fasta ]
+    fasta             = ch_fasta                          // [ meta, fasta ], unzipped
     fai               = SAMTOOLS_FAIDX.out.fai            // [ meta, fai ]
     sizes             = SAMTOOLS_FAIDX.out.sizes          // [ meta, sizes ]
     gtf               = ch_gtf                            // [ meta, gtf ]

@@ -22,6 +22,8 @@ nextflow run . -profile test,singularity --outdir results
 nextflow run . -profile singularity --input samplesheet.csv --fasta genome.fa --gff annotation.gff3 --outdir results
 ```
 
+The genome and the annotation (`--fasta`, `--gtf` or `--gff`) can be gzipped (`.gz`).
+
 ## Samplesheet
 
 One row per sequencing library (validated against `assets/schema_input.json`):
