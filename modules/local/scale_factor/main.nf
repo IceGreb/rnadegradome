@@ -38,8 +38,11 @@ process SCALE_FACTOR {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args  = task.ext.args ?: ''
+    prefix    = task.ext.prefix ?: "${meta.id}"
+    def genes = args.contains('--write_genes') ? "touch ${prefix}.scale-factor.genes.tsv" : ''
     """
     touch ${prefix}.scale_factor.txt ${prefix}.scale-factor.stats.json
+    ${genes}
     """
 }

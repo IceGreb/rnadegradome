@@ -1,0 +1,11 @@
+.DS_Store
+alignment/*.{bam,bam.bai}
+fastqc/**/*_fastqc.{html,zip}
+genome/index/star/{Log.out,genomeParameters.txt}
+multiqc/multiqc_data/{llms-full.txt,multiqc.log,multiqc.parquet,multiqc_data.json,multiqc_software_versions.txt,multiqc_sources.txt}
+multiqc/multiqc_plots/{pdf,png,svg}/*.{pdf,png,svg}
+multiqc/multiqc_report.html
+pipeline_info/*.{html,txt,yml}
+plots/*.pdf
+star/*.{Log.final.out,Log.out,Log.progress.out}
+trimming/*.cutadapt.log

@@ -1,0 +1,77 @@
+nextflow_pipeline {
+
+    name "Test pipeline with default settings"
+    script "../main.nf"
+    tag "pipeline"
+
+    test("Params: default") {
+
+        setup {
+            // nf-test runs in its own folder: give the reads their full path
+            new File("$launchDir/samplesheet.csv").text = new File("$projectDir/tests/data/samplesheet.csv").text.replace('tests/data/', "$projectDir/tests/data/")
+        }
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "$launchDir/samplesheet.csv"
+                fasta      = "$projectDir/tests/data/genome.fasta.gz"
+                gff        = "$projectDir/tests/data/annotation.gff"
+                srna_fasta = "$projectDir/tests/data/srna.fa"
+                srna_table = "$projectDir/tests/data/srna_table.tsv"
+            }
+        }
+
+        then {
+            // all file and folder names, without the run date in pipeline_info
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,txt}'])
+            // files whose content is the same in every run
+            def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            // reads only: the BAM header holds the command line
+            def bam_files = getAllFilesFromDir(params.outdir, include: ['alignment/*.bam'])
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    workflow.trace.succeeded().size(),
+                    removeFromYamlMap("$outputDir/pipeline_info/rnadegradome_software_mqc_versions.yml", "Workflow"),
+                    stable_path,
+                    stable_content,
+                    bam_files.collect { file -> [ file.getName(), bam(file.toString()).getReadsMD5() ] }
+                ).match() }
+            )
+        }
+    }
+
+    test("Params: default - stub") {
+
+        options "-stub"
+
+        setup {
+            // nf-test runs in its own folder: give the reads their full path
+            new File("$launchDir/samplesheet.csv").text = new File("$projectDir/tests/data/samplesheet.csv").text.replace('tests/data/', "$projectDir/tests/data/")
+        }
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "$launchDir/samplesheet.csv"
+                fasta      = "$projectDir/tests/data/genome.fasta.gz"
+                gff        = "$projectDir/tests/data/annotation.gff"
+                srna_fasta = "$projectDir/tests/data/srna.fa"
+                srna_table = "$projectDir/tests/data/srna_table.tsv"
+            }
+        }
+
+        then {
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,txt}'])
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    workflow.trace.succeeded().size(),
+                    removeFromYamlMap("$outputDir/pipeline_info/rnadegradome_software_mqc_versions.yml", "Workflow"),
+                    stable_path
+                ).match() }
+            )
+        }
+    }
+}

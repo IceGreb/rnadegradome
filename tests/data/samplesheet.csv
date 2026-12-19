@@ -1,0 +1,7 @@
+sample,condition,library,fastq_1,fastq_2
+flower_1,flower,5P,tests/data/test5P_1.fastq.gz,
+flower_1,flower,BODY,tests/data/testBODY_1.fastq.gz,
+flower_2,flower,5P,tests/data/test5P_2.fastq.gz,
+flower_2,flower,BODY,tests/data/testBODY_2.fastq.gz,
+flower_3,flower,5P,tests/data/test5P_3.fastq.gz,
+flower_3,flower,BODY,tests/data/testBODY_3.fastq.gz,

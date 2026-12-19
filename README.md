@@ -144,6 +144,15 @@ The last three need `--srna_fasta`.
 | `docs/` | Usage, output description, figures |
 | `tests/` | nf-test pipeline tests |
 
+## Tests
+
+```bash
+nf-test test --profile=+docker
+```
+
+Runs the pipeline on the small data set in `tests/data/` (under 3 min) and compares the results with `tests/default.nf.test.snap`.
+After an intended change of the results, add `--update-snapshot` and check the differences before committing. The data set is too small to find significant cleavage sites.
+
 ## Naming convention (pipeline ↔ Python package)
 
 Custom steps are implemented as subcommands of the `degrseq` Python package.
