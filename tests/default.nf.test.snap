@@ -1,7 +1,7 @@
 {
     "Params: default - stub": {
         "content": [
-            112,
+            113,
             {
                 "BEDTOOLS_MERGE_EXONS": {
                     "bedtools": "2.31.1"
@@ -111,6 +111,9 @@
                     "rnaplex": "2.5.0"
                 },
                 "GUNZIP": {
+                    "gunzip": 1.13
+                },
+                "GUNZIP_SRNA": {
                     "gunzip": 1.13
                 },
                 "KDE_PEAKS": {
@@ -398,7 +401,7 @@
                 "trimming/flower_3_BODY.cutadapt.log"
             ]
         ],
-        "timestamp": "2026-12-16T17:46:12.996190329",
+        "timestamp": "2026-12-20T11:45:54.373694886",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -406,7 +409,7 @@
     },
     "Params: default": {
         "content": [
-            112,
+            113,
             {
                 "BEDTOOLS_MERGE_EXONS": {
                     "bedtools": "2.31.1"
@@ -516,6 +519,9 @@
                     "rnaplex": "2.5.0"
                 },
                 "GUNZIP": {
+                    "gunzip": 1.13
+                },
+                "GUNZIP_SRNA": {
                     "gunzip": 1.13
                 },
                 "KDE_PEAKS": {
@@ -1181,7 +1187,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-16T17:45:12.795560837",
+        "timestamp": "2026-12-20T11:45:06.993260787",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

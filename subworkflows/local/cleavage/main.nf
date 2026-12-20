@@ -3,6 +3,7 @@
     Replaces EndCut.pipeline (sRNA_shuffler.py, nanoPARE_GSTAr_v02.sh, step 1, step 2; DL-027, DL-050)
 */
 
+include { GUNZIP as GUNZIP_SRNA        } from '../../../modules/nf-core/gunzip/main'
 include { SRNA_SHUFFLE                } from '../../../modules/local/srna_shuffle/main'
 include { GSTAR as GSTAR_REAL         } from '../../../modules/nf-core/gstar/main'
 include { GSTAR as GSTAR_SHUFFLED     } from '../../../modules/nf-core/gstar/main'
@@ -22,7 +23,14 @@ workflow CLEAVAGE {
         error("--srna_fasta needs --srna_table (TSV: sRNA, class, family)")
     }
     def to_bed = file("${projectDir}/assets/awk/gstar_to_bed.awk", checkIfExists: true)
-    ch_srna = channel.value([ [id: 'srna'], file(params.srna_fasta, checkIfExists: true) ])
+    // unzip a .gz sRNA FASTA once (DL-128): srna-shuffle (degrseq 0.1.0) and the installed gstar module need a plain file
+    def srna_fasta = file(params.srna_fasta, checkIfExists: true)
+    if (srna_fasta.name.endsWith('.gz')) {
+        GUNZIP_SRNA ( channel.value([ [id: 'srna'], srna_fasta ]) )
+        ch_srna = GUNZIP_SRNA.out.gunzip.first()
+    } else {
+        ch_srna = channel.value([ [id: 'srna'], srna_fasta ])
+    }
 
     SRNA_SHUFFLE ( ch_srna, params.seed )
     GSTAR_REAL ( ch_srna, transcriptome )

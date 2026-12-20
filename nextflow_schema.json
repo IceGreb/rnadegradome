@@ -156,7 +156,8 @@
                     "type": "string",
                     "format": "file-path",
                     "exists": true,
-                    "description": "Small RNA FASTA; turns on the cleavage section. Needs --srna_table."
+                    "pattern": "^\\S+\\.f(ast|n)?a(\\.gz)?$",
+                    "description": "Small RNA FASTA, plain or gzipped (.gz); turns on the cleavage section. Needs --srna_table."
                 },
                 "srna_table": {
                     "type": "string",

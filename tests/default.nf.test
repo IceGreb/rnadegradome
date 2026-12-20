@@ -17,7 +17,7 @@ nextflow_pipeline {
                 input      = "$launchDir/samplesheet.csv"
                 fasta      = "$projectDir/tests/data/genome.fasta.gz"
                 gff        = "$projectDir/tests/data/annotation.gff"
-                srna_fasta = "$projectDir/tests/data/srna.fa"
+                srna_fasta = "$projectDir/tests/data/srna.fa.gz"
                 srna_table = "$projectDir/tests/data/srna_table.tsv"
             }
         }
@@ -57,7 +57,7 @@ nextflow_pipeline {
                 input      = "$launchDir/samplesheet.csv"
                 fasta      = "$projectDir/tests/data/genome.fasta.gz"
                 gff        = "$projectDir/tests/data/annotation.gff"
-                srna_fasta = "$projectDir/tests/data/srna.fa"
+                srna_fasta = "$projectDir/tests/data/srna.fa.gz"
                 srna_table = "$projectDir/tests/data/srna_table.tsv"
             }
         }

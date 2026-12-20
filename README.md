@@ -22,7 +22,7 @@ nextflow run . -profile test,singularity --outdir results
 nextflow run . -profile singularity --input samplesheet.csv --fasta genome.fa --gff annotation.gff3 --outdir results
 ```
 
-The genome and the annotation (`--fasta`, `--gtf` or `--gff`) can be gzipped (`.gz`).
+The genome, the annotation and the small RNA FASTA (`--fasta`, `--gtf` or `--gff`, `--srna_fasta`) can be gzipped (`.gz`).
 
 ## Samplesheet
 
@@ -104,7 +104,7 @@ Give both to switch on small RNA target cleavage (EndCut):
 
 | Parameter | Content |
 |---|---|
-| `--srna_fasta` | Small RNA sequences (FASTA) |
+| `--srna_fasta` | Small RNA sequences (FASTA, plain or gzipped) |
 | `--srna_table` | TSV with columns `sRNA` (names as in the FASTA), `class` (`miRNA` or `tasiRNA`), `family` |
 
 Optional annotation: `--srna_precursors`, `--validated_targets`, `--gene_aliases`.
