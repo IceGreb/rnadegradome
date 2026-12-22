@@ -7,13 +7,13 @@ include { GAWK as GAWK_TSO_PLUS  } from '../../../modules/nf-core/gawk/main'
 include { GAWK as GAWK_TSO_MINUS } from '../../../modules/nf-core/gawk/main'
 include { BEDTOOLS_SUBTRACT      } from '../../../modules/nf-core/bedtools/subtract/main'
 include { GENE_REGIONS           } from '../../../modules/local/gene_regions/main'
-include { SCALE_FACTOR           } from '../../../modules/local/scale_factor/main'
-include { KDE_PEAKS              } from '../../../modules/local/kde_peaks/main'
+include { DEGRSEQ_SCALEFACTOR    } from '../../../modules/nf-core/degrseq/scalefactor/main'
+include { DEGRSEQ_KDEPEAKS       } from '../../../modules/nf-core/degrseq/kdepeaks/main'
 
 workflow FEATURE_CALLING {
     take:
-    ends     // [ meta, plus, minus ] END_COUNTS ends, 5P and BODY libraries
-    cap      // [ meta, plus, minus ] END_COUNTS cap tracks, 5P libraries
+    ends     // [ meta, plus, minus ] DEGRSEQ_ENDCOUNTS ends, 5P and BODY libraries
+    cap      // [ meta, plus, minus ] DEGRSEQ_ENDCOUNTS cap tracks, 5P libraries
     tso_mask // [ meta, bed ] motif hits (PREPARE_GENOME)
     table    // [ meta, gffread transcript table ]
     sizes    // [ meta, sizes ]
@@ -47,12 +47,12 @@ workflow FEATURE_CALLING {
     ch_pairs = ch_masked.map { meta, p, m, _up, _um -> [ meta.sample, meta, p, m ] }
         .join(ch_body)
         .map { _s, meta, p, m, bp, bm -> [ meta, p, m, bp, bm ] }
-    SCALE_FACTOR ( ch_pairs, GENE_REGIONS.out.bed ) // value channel (all GENE_REGIONS inputs are values)
-    KDE_PEAKS ( ch_pairs.join(SCALE_FACTOR.out.factor), sizes )
+    DEGRSEQ_SCALEFACTOR ( ch_pairs, GENE_REGIONS.out.bed ) // value channel (all GENE_REGIONS inputs are values)
+    DEGRSEQ_KDEPEAKS ( ch_pairs.join(DEGRSEQ_SCALEFACTOR.out.factor), sizes )
 
     emit:
     masked   = ch_masked              // [ meta, 5P plus, 5P minus, uG plus, uG minus ] TSO-masked
-    features = KDE_PEAKS.out.features // [ meta, end_features.bed ]
-    factor   = SCALE_FACTOR.out.factor
-    stats    = SCALE_FACTOR.out.stats.mix(KDE_PEAKS.out.stats)
+    features = DEGRSEQ_KDEPEAKS.out.features // [ meta, end_features.bed ]
+    factor   = DEGRSEQ_SCALEFACTOR.out.factor
+    stats    = DEGRSEQ_SCALEFACTOR.out.stats.mix(DEGRSEQ_KDEPEAKS.out.stats)
 }

@@ -1,7 +1,7 @@
 {
     "Params: default - stub": {
         "content": [
-            113,
+            112,
             {
                 "BEDTOOLS_MERGE_EXONS": {
                     "bedtools": "2.31.1"
@@ -21,9 +21,6 @@
                 "BEDTOOLS_SUBTRACT": {
                     "bedtools": "2.31.1"
                 },
-                "CAP_CLASS": {
-                    "degrseq": "0.1.0"
-                },
                 "CAP_FRACTION_QC": {
                     "bedtools": "2.31.1"
                 },
@@ -36,23 +33,37 @@
                 "CLASSIFY_FEATURES": {
                     "bedtools": "2.31.1"
                 },
-                "CLEAVAGE_STATS": {
-                    "degrseq": "0.1.0"
-                },
                 "CLEAVAGE_WINDOW": {
                     "bedtools": "2.31.1"
                 },
                 "CUTADAPT": {
                     "cutadapt": 5.2
                 },
+                "DEGRSEQ_CAPCLASS": {
+                    "degrseq": "0.1.0"
+                },
+                "DEGRSEQ_CLEAVAGESTATS": {
+                    "degrseq": "0.1.0",
+                    "gzip": 1.14
+                },
+                "DEGRSEQ_ENDCOUNTS": {
+                    "degrseq": "0.1.0"
+                },
+                "DEGRSEQ_ENDCOUNTS_UNIQUE": {
+                    "degrseq": "0.1.0"
+                },
+                "DEGRSEQ_KDEPEAKS": {
+                    "degrseq": "0.1.0"
+                },
+                "DEGRSEQ_SCALEFACTOR": {
+                    "degrseq": "0.1.0"
+                },
+                "DEGRSEQ_SRNASHUFFLE": {
+                    "degrseq": "0.1.0",
+                    "gzip": 1.14
+                },
                 "DOMINANT_ISOFORMS": {
                     "bedtools": "2.31.1"
-                },
-                "END_COUNTS": {
-                    "degrseq": "0.1.0"
-                },
-                "END_COUNTS_UNIQUE": {
-                    "degrseq": "0.1.0"
                 },
                 "FASTQC_RAW": {
                     "fastqc": "0.13.0"
@@ -104,20 +115,16 @@
                 },
                 "GSTAR_REAL": {
                     "gstar": 1.0,
+                    "gzip": 1.14,
                     "rnaplex": "2.5.0"
                 },
                 "GSTAR_SHUFFLED": {
                     "gstar": 1.0,
+                    "gzip": 1.14,
                     "rnaplex": "2.5.0"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
-                },
-                "GUNZIP_SRNA": {
-                    "gunzip": 1.13
-                },
-                "KDE_PEAKS": {
-                    "degrseq": "0.1.0"
                 },
                 "PLOT_RESULTS": {
                     "r-base": "4.5.3",
@@ -132,14 +139,8 @@
                 "SAMTOOLS_SORT_PUBLISH": {
                     "samtools": 1.25
                 },
-                "SCALE_FACTOR": {
-                    "degrseq": "0.1.0"
-                },
                 "SEQKIT_LOCATE": {
                     "seqkit": "2.13.0"
-                },
-                "SRNA_SHUFFLE": {
-                    "degrseq": "0.1.0"
                 },
                 "STAR_ALIGN": {
                     "gawk": "5.1.0",
@@ -169,29 +170,29 @@
                 "cleavage",
                 "cleavage/flower_1_5P.cleavage-stats.stats.json",
                 "cleavage/flower_1_5P.miRNA.detected_sites.tsv",
-                "cleavage/flower_1_5P.miRNA.shuffled_values.tsv",
+                "cleavage/flower_1_5P.miRNA.shuffled_values.tsv.gz",
                 "cleavage/flower_1_5P.miRNA.significant_sites.tsv",
                 "cleavage/flower_1_5P.miRNA.window_tests.tsv",
                 "cleavage/flower_1_5P.tasiRNA.detected_sites.tsv",
-                "cleavage/flower_1_5P.tasiRNA.shuffled_values.tsv",
+                "cleavage/flower_1_5P.tasiRNA.shuffled_values.tsv.gz",
                 "cleavage/flower_1_5P.tasiRNA.significant_sites.tsv",
                 "cleavage/flower_1_5P.tasiRNA.window_tests.tsv",
                 "cleavage/flower_2_5P.cleavage-stats.stats.json",
                 "cleavage/flower_2_5P.miRNA.detected_sites.tsv",
-                "cleavage/flower_2_5P.miRNA.shuffled_values.tsv",
+                "cleavage/flower_2_5P.miRNA.shuffled_values.tsv.gz",
                 "cleavage/flower_2_5P.miRNA.significant_sites.tsv",
                 "cleavage/flower_2_5P.miRNA.window_tests.tsv",
                 "cleavage/flower_2_5P.tasiRNA.detected_sites.tsv",
-                "cleavage/flower_2_5P.tasiRNA.shuffled_values.tsv",
+                "cleavage/flower_2_5P.tasiRNA.shuffled_values.tsv.gz",
                 "cleavage/flower_2_5P.tasiRNA.significant_sites.tsv",
                 "cleavage/flower_2_5P.tasiRNA.window_tests.tsv",
                 "cleavage/flower_3_5P.cleavage-stats.stats.json",
                 "cleavage/flower_3_5P.miRNA.detected_sites.tsv",
-                "cleavage/flower_3_5P.miRNA.shuffled_values.tsv",
+                "cleavage/flower_3_5P.miRNA.shuffled_values.tsv.gz",
                 "cleavage/flower_3_5P.miRNA.significant_sites.tsv",
                 "cleavage/flower_3_5P.miRNA.window_tests.tsv",
                 "cleavage/flower_3_5P.tasiRNA.detected_sites.tsv",
-                "cleavage/flower_3_5P.tasiRNA.shuffled_values.tsv",
+                "cleavage/flower_3_5P.tasiRNA.shuffled_values.tsv.gz",
                 "cleavage/flower_3_5P.tasiRNA.significant_sites.tsv",
                 "cleavage/flower_3_5P.tasiRNA.window_tests.tsv",
                 "cleavage/gstar",
@@ -401,7 +402,7 @@
                 "trimming/flower_3_BODY.cutadapt.log"
             ]
         ],
-        "timestamp": "2026-12-20T11:45:54.373694886",
+        "timestamp": "2026-12-21T19:55:49.464856755",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -409,7 +410,7 @@
     },
     "Params: default": {
         "content": [
-            113,
+            112,
             {
                 "BEDTOOLS_MERGE_EXONS": {
                     "bedtools": "2.31.1"
@@ -429,9 +430,6 @@
                 "BEDTOOLS_SUBTRACT": {
                     "bedtools": "2.31.1"
                 },
-                "CAP_CLASS": {
-                    "degrseq": "0.1.0"
-                },
                 "CAP_FRACTION_QC": {
                     "bedtools": "2.31.1"
                 },
@@ -444,23 +442,37 @@
                 "CLASSIFY_FEATURES": {
                     "bedtools": "2.31.1"
                 },
-                "CLEAVAGE_STATS": {
-                    "degrseq": "0.1.0"
-                },
                 "CLEAVAGE_WINDOW": {
                     "bedtools": "2.31.1"
                 },
                 "CUTADAPT": {
                     "cutadapt": 5.2
                 },
+                "DEGRSEQ_CAPCLASS": {
+                    "degrseq": "0.1.0"
+                },
+                "DEGRSEQ_CLEAVAGESTATS": {
+                    "degrseq": "0.1.0",
+                    "gzip": 1.14
+                },
+                "DEGRSEQ_ENDCOUNTS": {
+                    "degrseq": "0.1.0"
+                },
+                "DEGRSEQ_ENDCOUNTS_UNIQUE": {
+                    "degrseq": "0.1.0"
+                },
+                "DEGRSEQ_KDEPEAKS": {
+                    "degrseq": "0.1.0"
+                },
+                "DEGRSEQ_SCALEFACTOR": {
+                    "degrseq": "0.1.0"
+                },
+                "DEGRSEQ_SRNASHUFFLE": {
+                    "degrseq": "0.1.0",
+                    "gzip": 1.14
+                },
                 "DOMINANT_ISOFORMS": {
                     "bedtools": "2.31.1"
-                },
-                "END_COUNTS": {
-                    "degrseq": "0.1.0"
-                },
-                "END_COUNTS_UNIQUE": {
-                    "degrseq": "0.1.0"
                 },
                 "FASTQC_RAW": {
                     "fastqc": "0.13.0"
@@ -512,20 +524,16 @@
                 },
                 "GSTAR_REAL": {
                     "gstar": 1.0,
+                    "gzip": 1.14,
                     "rnaplex": "2.5.0"
                 },
                 "GSTAR_SHUFFLED": {
                     "gstar": 1.0,
+                    "gzip": 1.14,
                     "rnaplex": "2.5.0"
                 },
                 "GUNZIP": {
                     "gunzip": 1.13
-                },
-                "GUNZIP_SRNA": {
-                    "gunzip": 1.13
-                },
-                "KDE_PEAKS": {
-                    "degrseq": "0.1.0"
                 },
                 "PLOT_RESULTS": {
                     "r-base": "4.5.3",
@@ -540,14 +548,8 @@
                 "SAMTOOLS_SORT_PUBLISH": {
                     "samtools": 1.25
                 },
-                "SCALE_FACTOR": {
-                    "degrseq": "0.1.0"
-                },
                 "SEQKIT_LOCATE": {
                     "seqkit": "2.13.0"
-                },
-                "SRNA_SHUFFLE": {
-                    "degrseq": "0.1.0"
                 },
                 "STAR_ALIGN": {
                     "gawk": "5.1.0",
@@ -577,29 +579,29 @@
                 "cleavage",
                 "cleavage/flower_1_5P.cleavage-stats.stats.json",
                 "cleavage/flower_1_5P.miRNA.detected_sites.tsv",
-                "cleavage/flower_1_5P.miRNA.shuffled_values.tsv",
+                "cleavage/flower_1_5P.miRNA.shuffled_values.tsv.gz",
                 "cleavage/flower_1_5P.miRNA.significant_sites.tsv",
                 "cleavage/flower_1_5P.miRNA.window_tests.tsv",
                 "cleavage/flower_1_5P.tasiRNA.detected_sites.tsv",
-                "cleavage/flower_1_5P.tasiRNA.shuffled_values.tsv",
+                "cleavage/flower_1_5P.tasiRNA.shuffled_values.tsv.gz",
                 "cleavage/flower_1_5P.tasiRNA.significant_sites.tsv",
                 "cleavage/flower_1_5P.tasiRNA.window_tests.tsv",
                 "cleavage/flower_2_5P.cleavage-stats.stats.json",
                 "cleavage/flower_2_5P.miRNA.detected_sites.tsv",
-                "cleavage/flower_2_5P.miRNA.shuffled_values.tsv",
+                "cleavage/flower_2_5P.miRNA.shuffled_values.tsv.gz",
                 "cleavage/flower_2_5P.miRNA.significant_sites.tsv",
                 "cleavage/flower_2_5P.miRNA.window_tests.tsv",
                 "cleavage/flower_2_5P.tasiRNA.detected_sites.tsv",
-                "cleavage/flower_2_5P.tasiRNA.shuffled_values.tsv",
+                "cleavage/flower_2_5P.tasiRNA.shuffled_values.tsv.gz",
                 "cleavage/flower_2_5P.tasiRNA.significant_sites.tsv",
                 "cleavage/flower_2_5P.tasiRNA.window_tests.tsv",
                 "cleavage/flower_3_5P.cleavage-stats.stats.json",
                 "cleavage/flower_3_5P.miRNA.detected_sites.tsv",
-                "cleavage/flower_3_5P.miRNA.shuffled_values.tsv",
+                "cleavage/flower_3_5P.miRNA.shuffled_values.tsv.gz",
                 "cleavage/flower_3_5P.miRNA.significant_sites.tsv",
                 "cleavage/flower_3_5P.miRNA.window_tests.tsv",
                 "cleavage/flower_3_5P.tasiRNA.detected_sites.tsv",
-                "cleavage/flower_3_5P.tasiRNA.shuffled_values.tsv",
+                "cleavage/flower_3_5P.tasiRNA.shuffled_values.tsv.gz",
                 "cleavage/flower_3_5P.tasiRNA.significant_sites.tsv",
                 "cleavage/flower_3_5P.tasiRNA.window_tests.tsv",
                 "cleavage/gstar",
@@ -976,29 +978,29 @@
             [
                 "flower_1_5P.cleavage-stats.stats.json:md5,9cf936da834fc55c0330a9b1cbf202f8",
                 "flower_1_5P.miRNA.detected_sites.tsv:md5,7e5a749f7306143f61da04dc73c643b7",
-                "flower_1_5P.miRNA.shuffled_values.tsv:md5,f1b1754cb56c43cd852578cc14d5d8e1",
+                "flower_1_5P.miRNA.shuffled_values.tsv.gz:md5,f1b1754cb56c43cd852578cc14d5d8e1",
                 "flower_1_5P.miRNA.significant_sites.tsv:md5,776163ce5b1bd717e2de3cb207d8514a",
                 "flower_1_5P.miRNA.window_tests.tsv:md5,64b168cfad63e9ad09f3a550bb9beb45",
                 "flower_1_5P.tasiRNA.detected_sites.tsv:md5,776163ce5b1bd717e2de3cb207d8514a",
-                "flower_1_5P.tasiRNA.shuffled_values.tsv:md5,f1b1754cb56c43cd852578cc14d5d8e1",
+                "flower_1_5P.tasiRNA.shuffled_values.tsv.gz:md5,f1b1754cb56c43cd852578cc14d5d8e1",
                 "flower_1_5P.tasiRNA.significant_sites.tsv:md5,776163ce5b1bd717e2de3cb207d8514a",
                 "flower_1_5P.tasiRNA.window_tests.tsv:md5,5ef2e33573af1345743e31b62e144a95",
                 "flower_2_5P.cleavage-stats.stats.json:md5,354ff1fc3d9e232675986e94af448ed5",
                 "flower_2_5P.miRNA.detected_sites.tsv:md5,73a96c7cd989ba4bfa9fa5db6c69f488",
-                "flower_2_5P.miRNA.shuffled_values.tsv:md5,f1b1754cb56c43cd852578cc14d5d8e1",
+                "flower_2_5P.miRNA.shuffled_values.tsv.gz:md5,f1b1754cb56c43cd852578cc14d5d8e1",
                 "flower_2_5P.miRNA.significant_sites.tsv:md5,776163ce5b1bd717e2de3cb207d8514a",
                 "flower_2_5P.miRNA.window_tests.tsv:md5,5827af79105655ca9c3ca936fee448ca",
                 "flower_2_5P.tasiRNA.detected_sites.tsv:md5,d0283532acd125af59898b17fc807e15",
-                "flower_2_5P.tasiRNA.shuffled_values.tsv:md5,f1b1754cb56c43cd852578cc14d5d8e1",
+                "flower_2_5P.tasiRNA.shuffled_values.tsv.gz:md5,f1b1754cb56c43cd852578cc14d5d8e1",
                 "flower_2_5P.tasiRNA.significant_sites.tsv:md5,776163ce5b1bd717e2de3cb207d8514a",
                 "flower_2_5P.tasiRNA.window_tests.tsv:md5,18651fd7c9cf772d720dfb764e107c3f",
                 "flower_3_5P.cleavage-stats.stats.json:md5,4874e477a25916cea78f5bb7d5ce9ce2",
                 "flower_3_5P.miRNA.detected_sites.tsv:md5,234a247d548377618c395d735ec4b70f",
-                "flower_3_5P.miRNA.shuffled_values.tsv:md5,f1b1754cb56c43cd852578cc14d5d8e1",
+                "flower_3_5P.miRNA.shuffled_values.tsv.gz:md5,f1b1754cb56c43cd852578cc14d5d8e1",
                 "flower_3_5P.miRNA.significant_sites.tsv:md5,776163ce5b1bd717e2de3cb207d8514a",
                 "flower_3_5P.miRNA.window_tests.tsv:md5,c4c06f15ace2881da98f683acb9fb4db",
                 "flower_3_5P.tasiRNA.detected_sites.tsv:md5,7c5170168187a02cb61caba1b72d8ed0",
-                "flower_3_5P.tasiRNA.shuffled_values.tsv:md5,f1b1754cb56c43cd852578cc14d5d8e1",
+                "flower_3_5P.tasiRNA.shuffled_values.tsv.gz:md5,f1b1754cb56c43cd852578cc14d5d8e1",
                 "flower_3_5P.tasiRNA.significant_sites.tsv:md5,776163ce5b1bd717e2de3cb207d8514a",
                 "flower_3_5P.tasiRNA.window_tests.tsv:md5,d21e34cfcb8f9a6320471c6955e7479e",
                 "srna.pred_sites.bed:md5,ef152e1f44d71d99b800f3d5019f65c6",
@@ -1187,7 +1189,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-20T11:45:06.993260787",
+        "timestamp": "2026-12-21T19:54:49.449575141",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

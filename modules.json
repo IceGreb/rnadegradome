@@ -25,6 +25,36 @@
             "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
             "installed_by": ["modules"]
           },
+          "degrseq/capclass": {
+            "branch": "master",
+            "git_sha": "65ded8e736d7a88b8b4a5a75273b0ae2b3c1c7af",
+            "installed_by": ["modules"]
+          },
+          "degrseq/cleavagestats": {
+            "branch": "master",
+            "git_sha": "187670666ce51f1294dbed3c98a51436477319a5",
+            "installed_by": ["modules"]
+          },
+          "degrseq/endcounts": {
+            "branch": "master",
+            "git_sha": "364bb38a2212125a529e075fca93d1b14531c8e4",
+            "installed_by": ["modules"]
+          },
+          "degrseq/kdepeaks": {
+            "branch": "master",
+            "git_sha": "a63474f323b5a802483df853b20e57b63ec34562",
+            "installed_by": ["modules"]
+          },
+          "degrseq/scalefactor": {
+            "branch": "master",
+            "git_sha": "7bb39d1501e347c78997c294d4e64eb50cbdd8ae",
+            "installed_by": ["modules"]
+          },
+          "degrseq/srnashuffle": {
+            "branch": "master",
+            "git_sha": "6365a7e2a77fd74bed367cfc93b99a619d740da1",
+            "installed_by": ["modules"]
+          },
           "fastp": {
             "branch": "master",
             "git_sha": "697192edd1bd7a330a5edbc4eb2f0f69ecfbb6ce",
@@ -47,7 +77,7 @@
           },
           "gstar": {
             "branch": "master",
-            "git_sha": "b2f13b0da68609244171c2ae1601931a7c216980",
+            "git_sha": "6365a7e2a77fd74bed367cfc93b99a619d740da1",
             "installed_by": ["modules"]
           },
           "gunzip": {

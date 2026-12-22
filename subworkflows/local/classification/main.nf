@@ -4,7 +4,7 @@
 */
 
 include { REPLICABLE_REGIONS } from '../../../modules/local/replicable_regions/main'
-include { CAP_CLASS          } from '../../../modules/local/cap_class/main'
+include { DEGRSEQ_CAPCLASS   } from '../../../modules/nf-core/degrseq/capclass/main'
 include { CLASSIFY_FEATURES  } from '../../../modules/local/classify_features/main'
 include { GENE_COUNTS        } from '../../../modules/local/gene_counts/main'
 
@@ -27,10 +27,10 @@ workflow CLASSIFICATION {
         .map { meta, p, m, up, um -> [ [ id: meta.condition, condition: meta.condition ], [ meta.sample, p, m, up, um ] ] }
         .groupTuple()
         .map { meta, reps -> def r = reps.sort { x -> x[0] }; [ meta, r*.getAt(1), r*.getAt(2), r*.getAt(3), r*.getAt(4) ] }
-    CAP_CLASS ( ch_tracks.join(REPLICABLE_REGIONS.out.bed), sizes )
+    DEGRSEQ_CAPCLASS ( ch_tracks.join(REPLICABLE_REGIONS.out.bed), sizes )
 
     CLASSIFY_FEATURES (
-        CAP_CLASS.out.peaks.join(CAP_CLASS.out.capped).join(CAP_CLASS.out.noncapped),
+        DEGRSEQ_CAPCLASS.out.peaks.join(DEGRSEQ_CAPCLASS.out.capped).join(DEGRSEQ_CAPCLASS.out.noncapped),
         single_exon_genes,
         terminal_exons,
         exons_by_gene
@@ -44,10 +44,10 @@ workflow CLASSIFICATION {
     GENE_COUNTS ( CLASSIFY_FEATURES.out.capped.join(ch_count_tracks), exons_by_gene )
 
     emit:
-    sums        = CAP_CLASS.out.sums          // [ meta, 5P sum plus, 5P sum minus ] per condition
-    capped      = CAP_CLASS.out.capped        // [ meta, capped.bed ]
+    sums        = DEGRSEQ_CAPCLASS.out.sums          // [ meta, 5P sum plus, 5P sum minus ] per condition
+    capped      = DEGRSEQ_CAPCLASS.out.capped        // [ meta, capped.bed ]
     features    = CLASSIFY_FEATURES.out.features
     classified  = CLASSIFY_FEATURES.out.capped.join(CLASSIFY_FEATURES.out.noncapped) // [ meta, capped.classified.bed, noncapped.classified.bed ]
-    stats       = CAP_CLASS.out.stats
+    stats       = DEGRSEQ_CAPCLASS.out.stats
     counts      = GENE_COUNTS.out.capped.join(GENE_COUNTS.out.noncapped) // [ meta, capped.counts.tsv, noncapped.counts.tsv ]
 }

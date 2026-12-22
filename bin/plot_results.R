@@ -69,8 +69,8 @@ p2 <- if (nrow(features) == 0) empty_plot(opt$prefix, "no features") else
 ggsave(paste0(opt$prefix, ".cap_fraction.pdf"), p2, width = 7, height = 4.5)
 
 # cleavage tables: <sample>.<class>.<table>.tsv
-files <- if (nzchar(opt$cleavage_dir) && dir.exists(opt$cleavage_dir)) list.files(opt$cleavage_dir, pattern = "\\.tsv$", full.names = TRUE) else character()
-pat <- "^(.+)\\.([^.]+)\\.(detected_sites|significant_sites|window_tests|shuffled_values)\\.tsv$"
+files <- if (nzchar(opt$cleavage_dir) && dir.exists(opt$cleavage_dir)) list.files(opt$cleavage_dir, pattern = "\\.tsv(\\.gz)?$", full.names = TRUE) else character()
+pat <- "^(.+)\\.([^.]+)\\.(detected_sites|significant_sites|window_tests|shuffled_values)\\.tsv(\\.gz)?$"
 files <- files[grepl(pat, basename(files))]
 if (length(files) == 0) quit(save = "no", status = 0)
 meta <- data.frame(path = files, sample = sub(pat, "\\1", basename(files)), class = sub(pat, "\\2", basename(files)),

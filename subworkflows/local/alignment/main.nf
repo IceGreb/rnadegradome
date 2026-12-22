@@ -49,7 +49,7 @@ workflow ALIGNMENT {
     SAMTOOLS_SORT_NAME ( KEEP_READS.out.bam, [[], [], []], '' )
     ch_final = SAMTOOLS_SORT_NAME.out.bam.mix(ch_dedup.other)
 
-    // published copy: coordinate order + index, the same alignments END_COUNTS reads (DL-119)
+    // published copy: coordinate order + index, the same alignments DEGRSEQ_ENDCOUNTS reads (DL-119)
     SAMTOOLS_SORT_PUBLISH ( ch_final, [[], [], []], 'bai' )
 
     emit:

@@ -3,14 +3,13 @@
     Replaces EndCut.pipeline (sRNA_shuffler.py, nanoPARE_GSTAr_v02.sh, step 1, step 2; DL-027, DL-050)
 */
 
-include { GUNZIP as GUNZIP_SRNA        } from '../../../modules/nf-core/gunzip/main'
-include { SRNA_SHUFFLE                } from '../../../modules/local/srna_shuffle/main'
+include { DEGRSEQ_SRNASHUFFLE         } from '../../../modules/nf-core/degrseq/srnashuffle/main'
 include { GSTAR as GSTAR_REAL         } from '../../../modules/nf-core/gstar/main'
 include { GSTAR as GSTAR_SHUFFLED     } from '../../../modules/nf-core/gstar/main'
 include { GAWK as GAWK_GSTAR_REAL     } from '../../../modules/nf-core/gawk/main'
 include { GAWK as GAWK_GSTAR_SHUFFLED } from '../../../modules/nf-core/gawk/main'
 include { CLEAVAGE_WINDOW             } from '../../../modules/local/cleavage_window/main'
-include { CLEAVAGE_STATS              } from '../../../modules/local/cleavage_stats/main'
+include { DEGRSEQ_CLEAVAGESTATS       } from '../../../modules/nf-core/degrseq/cleavagestats/main'
 
 workflow CLEAVAGE {
     take:
@@ -23,20 +22,14 @@ workflow CLEAVAGE {
         error("--srna_fasta needs --srna_table (TSV: sRNA, class, family)")
     }
     def to_bed = file("${projectDir}/assets/awk/gstar_to_bed.awk", checkIfExists: true)
-    // unzip a .gz sRNA FASTA once (DL-128): srna-shuffle (degrseq 0.1.0) and the installed gstar module need a plain file
-    def srna_fasta = file(params.srna_fasta, checkIfExists: true)
-    if (srna_fasta.name.endsWith('.gz')) {
-        GUNZIP_SRNA ( channel.value([ [id: 'srna'], srna_fasta ]) )
-        ch_srna = GUNZIP_SRNA.out.gunzip.first()
-    } else {
-        ch_srna = channel.value([ [id: 'srna'], srna_fasta ])
-    }
+    // plain or .gz: the nf-core srnashuffle and gstar modules unzip it themselves
+    ch_srna = channel.value([ [id: 'srna'], file(params.srna_fasta, checkIfExists: true) ])
 
-    SRNA_SHUFFLE ( ch_srna, params.seed )
+    DEGRSEQ_SRNASHUFFLE ( ch_srna ) // --seed via ext.args
     GSTAR_REAL ( ch_srna, transcriptome )
     // combined layout (DL-101): GSTAr on chunks, sites pooled without set numbers (DL-050)
     GSTAR_SHUFFLED (
-        SRNA_SHUFFLE.out.fasta
+        DEGRSEQ_SRNASHUFFLE.out.fasta
             .flatMap { _meta, fa -> fa.splitFasta(by: params.gstar_chunk_size, file: true) }
             .map { chunk -> [ [id: chunk.baseName], chunk ] },
         transcriptome
@@ -60,20 +53,23 @@ workflow CLEAVAGE {
         .groupTuple(size: 4)
         .map { meta, pairs -> def m = pairs.collectEntries(); [ meta, m['real_20'], m['real_50'], m['shuffled_20'], m['shuffled_50'] ] }
 
-    CLEAVAGE_STATS (
+    DEGRSEQ_CLEAVAGESTATS (
         ch_tables,
-        [ [ id:'srna_table' ], file(params.srna_table, checkIfExists: true) ],
-        params.srna_precursors   ? [ [ id:'precursors' ], file(params.srna_precursors, checkIfExists: true) ]          : [ [:], [] ],
-        params.validated_targets ? [ [ id:'validated_targets' ], file(params.validated_targets, checkIfExists: true) ] : [ [:], [] ],
-        params.gene_aliases      ? [ [ id:'gene_aliases' ], file(params.gene_aliases, checkIfExists: true) ]           : [ [:], [] ]
+        [
+            [ id:'srna_annotation' ],
+            file(params.srna_table, checkIfExists: true),
+            params.srna_precursors   ? file(params.srna_precursors, checkIfExists: true)   : [],
+            params.validated_targets ? file(params.validated_targets, checkIfExists: true) : [],
+            params.gene_aliases      ? file(params.gene_aliases, checkIfExists: true)      : []
+        ]
     )
 
     emit:
-    significant = CLEAVAGE_STATS.out.significant
-    tables      = CLEAVAGE_STATS.out.detected            // [ meta, [ detected, significant, window_tests, shuffled_values tables ] ] per sample
-        .join(CLEAVAGE_STATS.out.significant)
-        .join(CLEAVAGE_STATS.out.window_tests)
-        .join(CLEAVAGE_STATS.out.shuffled_values)
-        .map { meta, d, s, w, v -> [ meta, [ d, s, w, v ].flatten() ] }
-    stats       = CLEAVAGE_STATS.out.stats.mix(SRNA_SHUFFLE.out.stats)
+    significant = DEGRSEQ_CLEAVAGESTATS.out.significant
+    tables      = DEGRSEQ_CLEAVAGESTATS.out.detected            // [ meta, [ detected, significant, window_tests, shuffled_values tables ] ] per sample
+        .join(DEGRSEQ_CLEAVAGESTATS.out.significant)
+        .join(DEGRSEQ_CLEAVAGESTATS.out.window_tests)
+        .join(DEGRSEQ_CLEAVAGESTATS.out.shuffled_values)
+        .map { meta, d_mir, d_tas, s_mir, s_tas, w_mir, w_tas, v_mir, v_tas -> [ meta, [ d_mir, d_tas, s_mir, s_tas, w_mir, w_tas, v_mir, v_tas ] ] }
+    stats       = DEGRSEQ_CLEAVAGESTATS.out.stats.mix(DEGRSEQ_SRNASHUFFLE.out.stats)
 }

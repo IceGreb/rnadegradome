@@ -16,6 +16,14 @@
   New params: `scale_factor_buffer`, `fraglen`, `body_strand`, `max_scale_factor`, `bandwidth`,
   `kernel_extent`, `min_length`, `min_rpm`, `min_uug`, `min_reads`. degrseq pin `0c0fc64`.
 
+### Changed (21/12)
+
+- The six degrseq steps use the nf-core modules (`degrseq/endcounts`, `scalefactor`, `kdepeaks`, `capclass`, `srnashuffle`, `cleavagestats`, nf-core/modules#14531, #14545, #14558, #14563, #14576, #14586) instead of local copies; processes are renamed `DEGRSEQ_ENDCOUNTS`, `DEGRSEQ_SCALEFACTOR`, `DEGRSEQ_KDEPEAKS`, `DEGRSEQ_CAPCLASS`, `DEGRSEQ_SRNASHUFFLE`, `DEGRSEQ_CLEAVAGESTATS`. `gstar` updated to the version that reads gzipped FASTA (nf-core/modules#14578, #14588).
+- `--srna_fasta` ending in `.gz` goes straight to `DEGRSEQ_SRNASHUFFLE` and `GSTAR`, which unzip it themselves; `GUNZIP_SRNA` (DL-128) is removed.
+- `--seed` reaches srna-shuffle through `ext.args` (the nf-core module has no seed input).
+- Shuffled sRNA FASTA (work file) and `cleavage/<sample>.<class>.shuffled_values.tsv.gz` are gzipped; `bin/plot_results.R` reads `.tsv` and `.tsv.gz`.
+- `DEGRSEQ_ENDCOUNTS` keeps the output names `<sample>_<library>.*` (`ext.prefix = meta.id`; the module default adds the library again).
+
 ### Changed (Phase 4 decisions, 23/11)
 
 - UMI parameters follow nf-core/rnaseq: `--with_umi`, `--umitools_extract_method`,

@@ -19,13 +19,13 @@ include { samplesheetToList } from 'plugin/nf-schema'
 include { PREPARE_GENOME    } from '../subworkflows/local/prepare_genome/main'
 include { PREPROCESSING     } from '../subworkflows/local/preprocessing/main'
 include { ALIGNMENT         } from '../subworkflows/local/alignment/main'
-include { END_COUNTS        } from '../modules/local/end_counts/main'
+include { DEGRSEQ_ENDCOUNTS } from '../modules/nf-core/degrseq/endcounts/main'
 include { FEATURE_CALLING   } from '../subworkflows/local/feature_calling/main'
 include { CLASSIFICATION    } from '../subworkflows/local/classification/main'
 include { CAP_MASKING       } from '../subworkflows/local/cap_masking/main'
 include { CLEAVAGE          } from '../subworkflows/local/cleavage/main'
 include { GAWK as GAWK_STAR_UNMAPPED } from '../modules/nf-core/gawk/main'
-include { END_COUNTS as END_COUNTS_UNIQUE } from '../modules/local/end_counts/main'
+include { DEGRSEQ_ENDCOUNTS as DEGRSEQ_ENDCOUNTS_UNIQUE } from '../modules/nf-core/degrseq/endcounts/main'
 include { CAP_QC_REGIONS    } from '../modules/local/cap_qc_regions/main'
 include { CAP_FRACTION_QC   } from '../modules/local/cap_fraction_qc/main'
 include { PLOT_RESULTS      } from '../modules/local/plot_results/main'
@@ -100,12 +100,12 @@ workflow RNADEGRADOME {
     ALIGNMENT ( PREPROCESSING.out.reads, PREPARE_GENOME.out.star_index, PREPARE_GENOME.out.gtf, PREPARE_GENOME.out.table )
 
     // 3. 5' end and cap counts
-    END_COUNTS ( ALIGNMENT.out.bam.map { meta, bam -> [ meta, bam, meta.library ] }, PREPARE_GENOME.out.fasta.join(PREPARE_GENOME.out.fai).first() ) // join gives a queue channel
+    DEGRSEQ_ENDCOUNTS ( ALIGNMENT.out.bam.map { meta, bam -> [ meta, bam, meta.library ] }, PREPARE_GENOME.out.fasta.join(PREPARE_GENOME.out.fai).first() ) // join gives a queue channel
 
     // 4. TSO mask, scale factor, features per sample
     FEATURE_CALLING (
-        END_COUNTS.out.ends,
-        END_COUNTS.out.cap,
+        DEGRSEQ_ENDCOUNTS.out.ends,
+        DEGRSEQ_ENDCOUNTS.out.cap,
         PREPARE_GENOME.out.tso_mask,
         PREPARE_GENOME.out.table,
         PREPARE_GENOME.out.sizes,
@@ -124,7 +124,7 @@ workflow RNADEGRADOME {
 
     // 6. Dominant isoforms, cap mask, transcript bedgraphs (default: TSO-masked input, compat: raw, DL-093)
     ch_capmask_input = params.nanopare_compat
-        ? END_COUNTS.out.ends.filter { meta, _p, _m -> meta.library == '5P' }
+        ? DEGRSEQ_ENDCOUNTS.out.ends.filter { meta, _p, _m -> meta.library == '5P' }
         : FEATURE_CALLING.out.masked.map { meta, p, m, _up, _um -> [ meta, p, m ] }
     CAP_MASKING ( CLASSIFICATION.out.sums, CLASSIFICATION.out.capped, ch_capmask_input, PREPARE_GENOME.out.table )
 
@@ -166,7 +166,7 @@ workflow RNADEGRADOME {
     ch_cap_qc = channel.empty()
     if (!params.skip_cap_qc) {
         ch_fasta_fai = PREPARE_GENOME.out.fasta.join(PREPARE_GENOME.out.fai).first()
-        END_COUNTS_UNIQUE (
+        DEGRSEQ_ENDCOUNTS_UNIQUE (
             ALIGNMENT.out.bam.filter { meta, _bam -> meta.library == '5P' }.map { meta, bam -> [ meta, bam, meta.library ] },
             ch_fasta_fai
         )
@@ -175,8 +175,8 @@ workflow RNADEGRADOME {
             [ [id: 'annotation'], file(params.gtf ?: params.gff, checkIfExists: true) ],
             PREPARE_GENOME.out.fai
         )
-        ch_tracks = END_COUNTS.out.ends.join(END_COUNTS.out.cap)
-            .join(END_COUNTS_UNIQUE.out.ends.join(END_COUNTS_UNIQUE.out.cap))
+        ch_tracks = DEGRSEQ_ENDCOUNTS.out.ends.join(DEGRSEQ_ENDCOUNTS.out.cap)
+            .join(DEGRSEQ_ENDCOUNTS_UNIQUE.out.ends.join(DEGRSEQ_ENDCOUNTS_UNIQUE.out.cap))
         CAP_FRACTION_QC ( ch_tracks, CAP_QC_REGIONS.out.regions.first() )
         ch_cap_qc = CAP_FRACTION_QC.out.row
             .map { _meta, row -> row }

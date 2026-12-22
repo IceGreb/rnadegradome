@@ -194,7 +194,7 @@
         "degrseq_options": {
             "title": "End counting and cleavage options",
             "type": "object",
-            "description": "Passed to the degrseq subcommands END_COUNTS, SCALE_FACTOR, KDE_PEAKS, CAP_CLASS, SRNA_SHUFFLE and CLEAVAGE_STATS (and GENE_REGIONS).",
+            "description": "Passed to the degrseq modules DEGRSEQ_ENDCOUNTS, DEGRSEQ_SCALEFACTOR, DEGRSEQ_KDEPEAKS, DEGRSEQ_CAPCLASS, DEGRSEQ_SRNASHUFFLE and DEGRSEQ_CLEAVAGESTATS (and GENE_REGIONS).",
             "properties": {
                 "nanopare_compat": {
                     "type": "boolean",

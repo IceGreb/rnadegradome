@@ -122,7 +122,7 @@ One set per condition; `--skip_plots` turns them off. Results are per 5P library
 | `<condition>.cap_fraction.pdf`: uG / 5P per feature, `--min_uug` drawn as a line | same files | condition |
 | `<condition>.significant_sites.pdf`: significant sites per small RNA, one bar per replicate (counts per class also in MultiQC) | `cleavage/<sample>.<class>.significant_sites.tsv` | condition |
 | `<sample>.<class>.volcano.pdf`: fold change vs adjusted p, significant sites labelled | `cleavage/<sample>.<class>.detected_sites.tsv` | sample and sRNA class |
-| `<sample>.<class>.w<window>.ecdf.pdf`: nanoPARE's ECDF plots (fold change, Allen score; real sites against shuffled sRNAs), one page per small RNA | `cleavage/<sample>.<class>.{window_tests,shuffled_values}.tsv` | sample, sRNA class and window |
+| `<sample>.<class>.w<window>.ecdf.pdf`: nanoPARE's ECDF plots (fold change, Allen score; real sites against shuffled sRNAs), one page per small RNA | `cleavage/<sample>.<class>.window_tests.tsv`, `cleavage/<sample>.<class>.shuffled_values.tsv.gz` | sample, sRNA class and window |
 
 The last three need `--srna_fasta`.
 
@@ -134,7 +134,7 @@ The last three need `--srna_fasta`.
 | `workflows/rnadegradome.nf` | Main workflow; one subworkflow per pipeline section |
 | `subworkflows/local/` | Pipeline sections (`PREPARE_GENOME`, `PREPROCESSING`, …) |
 | `modules/nf-core/` | Modules installed from nf-core/modules (do not edit by hand) |
-| `modules/local/` | Pipeline-specific modules; one per `degrseq` subcommand |
+| `modules/local/` | Pipeline-specific modules |
 | `bin/` | Helper scripts on the task `PATH` |
 | `conf/base.config` | Default resources per process label |
 | `conf/modules.config` | Per-module arguments (`ext.args`) and publishing paths |
@@ -156,13 +156,18 @@ After an intended change of the results, add `--update-snapshot` and check the d
 ## Naming convention (pipeline ↔ Python package)
 
 Custom steps are implemented as subcommands of the `degrseq` Python package.
-Each subcommand maps 1:1 to a local module and a process name:
+Each subcommand maps 1:1 to an nf-core module and a process name:
 
 | Subcommand | Module folder | Process |
 |---|---|---|
-| `degrseq end-counts` | `modules/local/end_counts/` | `END_COUNTS` |
+| `degrseq end-counts` | `modules/nf-core/degrseq/endcounts/` | `DEGRSEQ_ENDCOUNTS` |
+| `degrseq scale-factor` | `modules/nf-core/degrseq/scalefactor/` | `DEGRSEQ_SCALEFACTOR` |
+| `degrseq kde-peaks` | `modules/nf-core/degrseq/kdepeaks/` | `DEGRSEQ_KDEPEAKS` |
+| `degrseq cap-class` | `modules/nf-core/degrseq/capclass/` | `DEGRSEQ_CAPCLASS` |
+| `degrseq srna-shuffle` | `modules/nf-core/degrseq/srnashuffle/` | `DEGRSEQ_SRNASHUFFLE` |
+| `degrseq cleavage-stats` | `modules/nf-core/degrseq/cleavagestats/` | `DEGRSEQ_CLEAVAGESTATS` |
 
-Rule: subcommand uses hyphens, module folder uses underscores, process is upper case.
+Rule: subcommand uses hyphens, module folder drops them (nf-core naming), process is `DEGRSEQ_` plus the folder name in upper case.
 
 ## Citation
 
