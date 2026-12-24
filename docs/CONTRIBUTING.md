@@ -184,20 +184,20 @@ If you update images or graphics, follow the nf-core [style guidelines](https://
 
 ### Repository layout
 
-| Path | Contents |
-|---|---|
-| `main.nf` | Entry point: initialisation, the `RNADEGRADOME` workflow, completion |
-| `workflows/rnadegradome.nf` | Main workflow; one subworkflow per pipeline section |
-| `subworkflows/local/` | Pipeline sections (`PREPARE_GENOME`, `PREPROCESSING`, …) and `utils_nfcore_rnadegradome_pipeline` (parameter checks, samplesheet and TSO sheet parsing) |
-| `modules/nf-core/` | Modules installed from nf-core/modules (do not edit by hand) |
-| `modules/local/` | Pipeline-specific modules |
-| `bin/` | Helper scripts on the task `PATH` |
-| `conf/base.config` | Default resources per process label |
-| `conf/modules.config` | Per-module arguments (`ext.args`) and publishing paths |
-| `conf/test.config` | Small test dataset profile |
-| `assets/` | Samplesheet schema and example samplesheet |
-| `docs/` | Usage, output description, figures |
-| `tests/` | nf-test pipeline tests |
+| Path                        | Contents                                                                                                                                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main.nf`                   | Entry point: initialisation, the `RNADEGRADOME` workflow, completion                                                                                    |
+| `workflows/rnadegradome.nf` | Main workflow; one subworkflow per pipeline section                                                                                                     |
+| `subworkflows/local/`       | Pipeline sections (`PREPARE_GENOME`, `PREPROCESSING`, …) and `utils_nfcore_rnadegradome_pipeline` (parameter checks, samplesheet and TSO sheet parsing) |
+| `modules/nf-core/`          | Modules installed from nf-core/modules (do not edit by hand)                                                                                            |
+| `modules/local/`            | Pipeline-specific modules                                                                                                                               |
+| `bin/`                      | Helper scripts on the task `PATH`                                                                                                                       |
+| `conf/base.config`          | Default resources per process label                                                                                                                     |
+| `conf/modules.config`       | Per-module arguments (`ext.args`) and publishing paths                                                                                                  |
+| `conf/test.config`          | Small test dataset profile                                                                                                                              |
+| `assets/`                   | Samplesheet schema and example samplesheet                                                                                                              |
+| `docs/`                     | Usage, output description, figures                                                                                                                      |
+| `tests/`                    | nf-test pipeline tests                                                                                                                                  |
 
 ### Tests
 
@@ -213,13 +213,13 @@ After an intended change of the results, add `--update-snapshot` and check the d
 Custom steps are implemented as subcommands of the `degrseq` Python package.
 Each subcommand maps 1:1 to an nf-core module and a process name:
 
-| Subcommand | Module folder | Process |
-|---|---|---|
-| `degrseq end-counts` | `modules/nf-core/degrseq/endcounts/` | `DEGRSEQ_ENDCOUNTS` |
-| `degrseq scale-factor` | `modules/nf-core/degrseq/scalefactor/` | `DEGRSEQ_SCALEFACTOR` |
-| `degrseq kde-peaks` | `modules/nf-core/degrseq/kdepeaks/` | `DEGRSEQ_KDEPEAKS` |
-| `degrseq cap-class` | `modules/nf-core/degrseq/capclass/` | `DEGRSEQ_CAPCLASS` |
-| `degrseq srna-shuffle` | `modules/nf-core/degrseq/srnashuffle/` | `DEGRSEQ_SRNASHUFFLE` |
+| Subcommand               | Module folder                            | Process                 |
+| ------------------------ | ---------------------------------------- | ----------------------- |
+| `degrseq end-counts`     | `modules/nf-core/degrseq/endcounts/`     | `DEGRSEQ_ENDCOUNTS`     |
+| `degrseq scale-factor`   | `modules/nf-core/degrseq/scalefactor/`   | `DEGRSEQ_SCALEFACTOR`   |
+| `degrseq kde-peaks`      | `modules/nf-core/degrseq/kdepeaks/`      | `DEGRSEQ_KDEPEAKS`      |
+| `degrseq cap-class`      | `modules/nf-core/degrseq/capclass/`      | `DEGRSEQ_CAPCLASS`      |
+| `degrseq srna-shuffle`   | `modules/nf-core/degrseq/srnashuffle/`   | `DEGRSEQ_SRNASHUFFLE`   |
 | `degrseq cleavage-stats` | `modules/nf-core/degrseq/cleavagestats/` | `DEGRSEQ_CLEAVAGESTATS` |
 
 Rule: subcommand uses hyphens, module folder drops them (nf-core naming), process is `DEGRSEQ_` plus the folder name in upper case.
