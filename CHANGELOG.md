@@ -1,6 +1,22 @@
-# rnadegradome: Changelog
+# nf-core/rnadegradome: Changelog
 
-## v0.1.0dev - unreleased
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## v1.0.0dev - [unreleased]
+
+Initial release of nf-core/rnadegradome, created with the [nf-core](https://nf-co.re/) template.
+
+### Changed (24/12)
+
+- Moved onto the nf-core template (tools 4.2.2; `TEMPLATE` branch for template syncs; iGenomes and GPU features skipped). `main.nf` runs `PIPELINE_INITIALISATION`, the workflow, then `PIPELINE_COMPLETION`; parameter checks and samplesheet / TSO sheet parsing moved to `subworkflows/local/utils_nfcore_rnadegradome_pipeline`. The analysis steps and outputs are unchanged.
+- New generic parameters from the template: `--help`, `--help_full`, `--show_hidden`, `--email`, `--email_on_fail`, `--plaintext_email`, `--monochrome_logs`, `--validate_params`, `--multiqc_logo`, `--multiqc_methods_description`, `--max_multiqc_email_size`, institutional config parameters; new profiles (`test_full`, podman, shifter, charliecloud, wave, arm64, emulate_amd64).
+- The local `cambridge` profile and `--hpc_project` / `--hpc_partition` are removed: CSD3 runs use the nf-core/configs `cambridge` profile (`--project`, `--partition`).
+- Versions file renamed `pipeline_info/nf_core_rnadegradome_software_mqc_versions.yml`; MultiQC adds the parameter summary and the methods description with tool citations.
+- Docs: `docs/usage.md` (samplesheet and the pipeline-specific settings, moved from the README), `docs/output.md`, `CITATIONS.md`.
+- Version `1.0.0dev` (was `0.1.0dev`).
+
+### Development history before the template (v0.1.0dev)
 
 ### Added
 

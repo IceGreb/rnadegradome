@@ -1,13 +1,16 @@
 .nextflow*
 work/
+data/
 results/
-null/
+.DS_Store
 testing/
 testing*
+*.pyc
+null/
+.lineage/
 .nf-test/
 .nf-test.log
-*.pyc
-.DS_Store
-dev/results*/
-# local comparison run (absolute paths)
-dev/compare_setup.config
+# pipeline test data (the data/ rule above would hide new files here)
+!tests/data/
+# local dev scratch (not part of the pipeline)
+dev/

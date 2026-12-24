@@ -1,2 +1,22 @@
 repository_type: pipeline
-nf_core_version: 3.2.0
+
+nf_core_version: 4.2.2
+
+lint:
+  files_exist:
+    - conf/igenomes.config
+    - conf/igenomes_ignored.config
+
+template:
+  org: nf-core
+  name: rnadegradome
+  description: "Genome-wide mapping of RNA 5\u2032 ends and small RNA-directed cleavage\
+    \ sites (nanoPARE / degradome)."
+  author: Nikolaos Vergoulidis
+  version: 1.0.0dev
+  force: true
+  outdir: .
+  skip_features:
+    - igenomes
+    - gpu
+  is_nfcore: true

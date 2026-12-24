@@ -15,7 +15,10 @@
 ----------------------------------------------------------------------------------------
 */
 
-include { samplesheetToList } from 'plugin/nf-schema'
+include { paramsSummaryMap       } from 'plugin/nf-schema'
+include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
+include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
+include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_rnadegradome_pipeline'
 include { PREPARE_GENOME    } from '../subworkflows/local/prepare_genome/main'
 include { PREPROCESSING     } from '../subworkflows/local/preprocessing/main'
 include { ALIGNMENT         } from '../subworkflows/local/alignment/main'
@@ -31,79 +34,16 @@ include { CAP_FRACTION_QC   } from '../modules/local/cap_fraction_qc/main'
 include { PLOT_RESULTS      } from '../modules/local/plot_results/main'
 include { MULTIQC           } from '../modules/nf-core/multiqc/main'
 
-// versions topic -> MultiQC software versions YAML (process: {tool: version})
-def versionsToYaml(rows) {
-    def by_process = [:].withDefault { [:] }
-    rows.each { process, tool, version -> by_process[process.tokenize(':')[-1]][tool] = version }
-    by_process['Workflow'] = [Nextflow: workflow.nextflow.version, rnadegradome: workflow.manifest.version ?: 'dev']
-    return by_process.sort().collect { process, tools ->
-        "${process}:\n" + tools.sort().collect { tool, version -> "    ${tool}: ${version}" }.join('\n')
-    }.join('\n') + '\n'
-}
-
-// TSO motif sheet, validated by assets/schema_tso_mask_motifs.json; returns [motif, mismatches] rows
-def parseTsoMotifs(path) {
-    def rows = samplesheetToList(path, "${projectDir}/assets/schema_tso_mask_motifs.json")
-    def loose = rows.findAll { motif, mismatches -> mismatches >= motif.length() }
-    if (loose) {
-        error("--tso_mask_motifs: mismatches must be below the motif length, or every position matches: " +
-            loose.collect { motif, mismatches -> "${motif},${mismatches}" }.join('; '))
-    }
-    def repeated = rows.countBy { motif, _mm -> motif.toUpperCase() }.findAll { _motif, n -> n > 1 }.keySet()
-    if (repeated) {
-        error("--tso_mask_motifs: motif listed more than once (case is ignored): ${repeated.sort().join(', ')}")
-    }
-    return rows
-}
-
-// Cross-row checks the schema can't express; returns [meta, [fastq(s)]] per library
-def parseSamplesheet(rows) {
-    def libraries = rows.collect { meta, fq1, fq2 ->
-        def single_end = !fq2
-        [ meta + [id: "${meta.sample}_${meta.library}", single_end: single_end], single_end ? [fq1] : [fq1, fq2] ]
-    }
-    def five_prime = libraries.findAll { lib -> lib[0].library == '5P' }.collect { lib -> lib[0].sample } as Set
-    def body_only  = libraries.findAll { lib -> lib[0].library == 'BODY' && !(lib[0].sample in five_prime) }.collect { lib -> lib[0].sample }
-    if (body_only) {
-        error("BODY libraries without a 5P library of the same sample: ${body_only.join(', ')}")
-    }
-    // scale-factor and kde-peaks need BODY (DL-100)
-    def body = libraries.findAll { lib -> lib[0].library == 'BODY' }.collect { lib -> lib[0].sample } as Set
-    def five_only = (five_prime - body).sort()
-    if (five_only) {
-        error("5P libraries without a BODY library of the same sample: ${five_only.join(', ')}")
-    }
-    def reps = libraries.findAll { lib -> lib[0].library == '5P' }.groupBy { lib -> lib[0].condition }
-    reps.each { condition, libs ->
-        if (libs.size() < 2) {
-            log.warn("Condition '${condition}' has ${libs.size()} 5P library; replicable features need at least 2")
-        }
-    }
-    return libraries
-}
-
 workflow RNADEGRADOME {
+    take:
+    ch_samplesheet              // channel: [ meta, [ fastq(s) ] ] per library, from --input
+    tso_motifs                  // list: [ motif, mismatches ] rows from --tso_mask_motifs ([] with --skip_tso_mask)
+    multiqc_config              // string: optional extra MultiQC config
+    multiqc_logo                // string: optional MultiQC logo
+    multiqc_methods_description // string: optional methods description template
+    outdir                      // string: output directory
+
     main:
-    if (!params.gtf && !params.gff) {
-        error("One of --gtf or --gff is required")
-    }
-    // TSO motifs depend on the library's oligo, not the genome: no default (DL-120)
-    if (params.skip_tso_mask && params.tso_mask_motifs) {
-        error("Give either --tso_mask_motifs or --skip_tso_mask, not both")
-    }
-    if (!params.skip_tso_mask && !params.tso_mask_motifs) {
-        error("--tso_mask_motifs is required: a CSV (motif,mismatches) for the TSO used to make the 5P libraries " +
-            "(nanoPARE's Smart-seq2 TSO: assets/tso_mask_motifs_nanopare.csv). " +
-            "Use --skip_tso_mask only for libraries made without template switching.")
-    }
-
-    def tso_motifs = params.skip_tso_mask ? [] : parseTsoMotifs(params.tso_mask_motifs)
-
-    ch_samplesheet = channel.fromList(
-        parseSamplesheet(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
-    )
-    ch_samplesheet.view { meta, _reads -> "library: ${meta.id} (${meta.condition}, ${meta.single_end ? 'SE' : 'PE'})" }
-
     // 0. Reference preparation
     PREPARE_GENOME (
         file(params.fasta, checkIfExists: true),
@@ -167,17 +107,35 @@ workflow RNADEGRADOME {
         // one MultiQC table per plot, conditions as rows
         ch_plots_mqc = PLOT_RESULTS.out.mqc
             .flatMap { _meta, files -> [ files ].flatten() }
-            .collectFile(keepHeader: true, sort: { f -> f.name }, storeDir: "${params.outdir}/plots") { f ->
+            .collectFile(keepHeader: true, sort: { f -> f.name }, storeDir: "${outdir}/plots") { f ->
                 [ f.name.tokenize('.')[-2] + '.tsv', f ] // <condition>.feature_classes_mqc.tsv -> feature_classes_mqc.tsv
             }
     }
 
-    // QC report (DL-118)
-    ch_versions_yml = channel.topic('versions')
-        .unique()
-        .collect(flat: false)
-        .map { rows -> versionsToYaml(rows) }
-        .collectFile(name: 'rnadegradome_software_mqc_versions.yml', storeDir: "${params.outdir}/pipeline_info")
+    // Software versions (versions topic) -> MultiQC YAML
+    def topic_versions = channel.topic("versions")
+        .distinct()
+        .branch { entry ->
+            versions_file: entry instanceof Path
+            versions_tuple: true
+        }
+    def topic_versions_string = topic_versions.versions_tuple
+        .map { process, tool, version ->
+            [ process[process.lastIndexOf(':')+1..-1], "  ${tool}: ${version}" ]
+        }
+        .groupTuple(by:0)
+        .map { process, tool_versions ->
+            tool_versions.unique().sort()
+            "${process}:\n${tool_versions.join('\n')}"
+        }
+    def ch_collated_versions = softwareVersionsToYAML(topic_versions.versions_file)
+        .mix(topic_versions_string)
+        .collectFile(
+            storeDir: "${outdir}/pipeline_info",
+            name: 'nf_core_'  +  'rnadegradome_software_'  + 'mqc_'  + 'versions.yml',
+            sort: true,
+            newLine: true
+        )
 
     // library cap-fraction QC (DL-078, DL-084)
     ch_cap_qc = channel.empty()
@@ -201,16 +159,23 @@ workflow RNADEGRADOME {
                 name: 'cap_fraction_mqc.tsv',
                 seed: file("${projectDir}/assets/cap_fraction_mqc_header.txt", checkIfExists: true).text,
                 sort: { f -> f.name },
-                storeDir: "${params.outdir}/qc"
+                storeDir: "${outdir}/qc"
             )
     }
 
+    ch_multiqc_report = channel.empty()
     if (!params.skip_multiqc) {
         GAWK_STAR_UNMAPPED (
             ALIGNMENT.out.star_log.map { _meta, log -> log }.collect().map { logs -> [ [id: 'star_unmapped'], logs, 'tsv' ] },
             file("${projectDir}/assets/awk/star_unmapped_mqc.awk", checkIfExists: true),
             false
         )
+        def ch_summary_params = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
+        def ch_workflow_summary = channel.value(paramsSummaryMultiqc(ch_summary_params))
+        def ch_multiqc_custom_methods_description = multiqc_methods_description
+            ? file(multiqc_methods_description, checkIfExists: true)
+            : file("${projectDir}/assets/methods_description_template.yml", checkIfExists: true)
+        def ch_methods_description = channel.value(methodsDescriptionText(ch_multiqc_custom_methods_description))
         ch_multiqc_files = channel.empty()
             .mix(PREPROCESSING.out.fastqc_zip.map { _meta, f -> f })
             .mix(PREPROCESSING.out.cutadapt_log.map { _meta, f -> f })
@@ -221,11 +186,18 @@ workflow RNADEGRADOME {
             .mix(GAWK_STAR_UNMAPPED.out.output.map { _meta, f -> f })
             .mix(ch_cap_qc)
             .mix(ch_plots_mqc)
-            .mix(ch_versions_yml)
+            .mix(ch_collated_versions)
+            .mix(ch_workflow_summary.collectFile(name: 'workflow_summary_mqc.yaml'))
+            .mix(ch_methods_description.collectFile(name: 'methods_description_mqc.yaml', sort: true))
             .flatten()
             .collect()
         ch_multiqc_config = [ file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true) ]
-            + (params.multiqc_config ? [ file(params.multiqc_config, checkIfExists: true) ] : [])
-        MULTIQC ( ch_multiqc_files.map { files -> [ [id: 'rnadegradome'], files, ch_multiqc_config, [], [], [] ] } )
+            + (multiqc_config ? [ file(multiqc_config, checkIfExists: true) ] : [])
+        ch_multiqc_logo = multiqc_logo ? file(multiqc_logo, checkIfExists: true) : []
+        MULTIQC ( ch_multiqc_files.map { files -> [ [id: 'rnadegradome'], files, ch_multiqc_config, ch_multiqc_logo, [], [] ] } )
+        ch_multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList()
     }
+
+    emit:
+    multiqc_report = ch_multiqc_report // channel: [ /path/to/multiqc_report.html ]
 }

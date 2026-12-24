@@ -1,178 +1,108 @@
-# rnadegradome
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/nf-core-rnadegradome_logo_dark.png">
+    <img alt="nf-core/rnadegradome" src="docs/images/nf-core-rnadegradome_logo_light.png">
+  </picture>
+</h1>
 
-Genome-wide mapping of RNA 5′ ends and small RNA-directed cleavage sites from paired
-5′-end (5P) and gene-body (BODY) libraries. A reimplementation of nanoPARE
-(Schon et al. 2018, *Genome Research* 28:1931–1942) as a modular Nextflow DSL2 pipeline.
+[![Open in GitHub Codespaces](https://img.shields.io/badge/Open_In_GitHub_Codespaces-black?labelColor=grey&logo=github)](https://github.com/codespaces/new/nf-core/rnadegradome)
+[![GitHub Actions CI Status](https://github.com/nf-core/rnadegradome/actions/workflows/nf-test.yml/badge.svg)](https://github.com/nf-core/rnadegradome/actions/workflows/nf-test.yml)
+[![GitHub Actions Linting Status](https://github.com/nf-core/rnadegradome/actions/workflows/linting.yml/badge.svg)](https://github.com/nf-core/rnadegradome/actions/workflows/linting.yml)[![AWS CI](https://img.shields.io/badge/CI%20tests-full%20size-FF9900?labelColor=000000&logo=Amazon%20AWS)](https://nf-co.re/rnadegradome/results)[![Cite with Zenodo](http://img.shields.io/badge/DOI-10.5281/zenodo.XXXXXXX-1073c8?labelColor=000000)](https://doi.org/10.5281/zenodo.XXXXXXX)
+[![nf-test](https://img.shields.io/badge/unit_tests-nf--test-337ab7.svg)](https://www.nf-test.com)
 
-> **Status:** early development (v0.1.0dev). Proposed to nf-core as `nf-core/rnadegradome`
-> (proposal #175, not yet accepted). The layout follows nf-core conventions so the
-> code can move to the nf-core template on acceptance.
+[![Nextflow](https://img.shields.io/badge/version-%E2%89%A526.04.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
+[![nf-core template version](https://img.shields.io/badge/nf--core_template-4.2.2-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/4.2.2)
+[![run with conda](http://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)
+[![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)
+[![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)
+[![Launch on Seqera Platform](https://img.shields.io/badge/Launch%20%F0%9F%9A%80-Seqera%20Platform-%234256e7)](https://cloud.seqera.io/launch?pipeline=https://github.com/nf-core/rnadegradome)
 
-![metro map](docs/images/rnadegradome_metro_map.svg)
+[![Get help on Slack](http://img.shields.io/badge/slack-nf--core%20%23rnadegradome-4A154B?labelColor=000000&logo=slack)](https://nfcore.slack.com/channels/rnadegradome)[![Follow on Bluesky](https://img.shields.io/badge/bluesky-%40nf__core-1185fe?labelColor=000000&logo=bluesky)](https://bsky.app/profile/nf-co.re)[![Follow on Mastodon](https://img.shields.io/badge/mastodon-nf__core-6364ff?labelColor=FFFFFF&logo=mastodon)](https://mstdn.science/@nf_core)[![Watch on YouTube](http://img.shields.io/badge/youtube-nf--core-FF0000?labelColor=000000&logo=youtube)](https://www.youtube.com/c/nf-core)
 
-## Requirements
+## Introduction
 
-- Nextflow ≥ 26.04.0 (Java 17+)
-- One of: Singularity/Apptainer, Docker, or conda/mamba
+**nf-core/rnadegradome** maps RNA 5′ ends genome-wide and finds small RNA-directed cleavage sites from paired 5′-end (5P) and gene-body (BODY) sequencing libraries. It is a reimplementation of nanoPARE (Schon et al. 2018, _Genome Research_ 28:1931–1942): it calls 5′ end features, separates capped (transcription start) from noncapped (cleavage or decay) features, and tests miRNA and tasiRNA target sites against shuffled small RNAs.
 
-## Quick start
+![nf-core/rnadegradome metro map](docs/images/rnadegradome_metro_map.svg)
 
-```bash
-nextflow run . -profile test,singularity --outdir results
-nextflow run . -profile singularity --input samplesheet.csv --fasta genome.fa --gff annotation.gff3 --outdir results
-```
+1. Reference preparation: STAR index, transcriptome, annotation classes, TSO strand-invasion mask ([`gffread`](https://github.com/gpertea/gffread), [`SeqKit`](https://bioinf.shenwei.me/seqkit/), [`BEDTools`](https://bedtools.readthedocs.io/))
+2. Read QC and trimming ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/), [`cutadapt`](https://cutadapt.readthedocs.io/); optional [`fastp`](https://github.com/OpenGene/fastp) low-complexity filter, [`UMI-tools`](https://github.com/CGATOxford/UMI-tools), [`SortMeRNA`](https://github.com/sortmerna/sortmerna))
+3. Alignment ([`STAR`](https://github.com/alexdobin/STAR), [`SAMtools`](https://www.htslib.org/))
+4. 5′ end and untemplated-G (cap) counts per strand ([`degrseq end-counts`](https://github.com/IceGreb/degrseq))
+5. Feature calling: TSO mask, BODY scale factor, subtractive kernel density peaks (`degrseq scale-factor`, `degrseq kde-peaks`)
+6. Classification: replicable features, capped / noncapped, annotation classes (`degrseq cap-class`)
+7. Cap masking and transcript-coordinate tracks of the dominant isoforms
+8. Optional cleavage sites: target prediction with [`GSTAr`](https://github.com/MikeAxtell/GSTAr) against shuffled small RNAs, statistics per library (`degrseq srna-shuffle`, `degrseq cleavage-stats`)
+9. Plots per condition and QC report ([`MultiQC`](http://multiqc.info/))
 
-The genome, the annotation and the small RNA FASTA (`--fasta`, `--gtf` or `--gff`, `--srna_fasta`) can be gzipped (`.gz`).
+## Usage
 
-## Samplesheet
+> [!NOTE]
+> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
 
-One row per sequencing library (validated against `assets/schema_input.json`):
+First, prepare a samplesheet with one row per library. The 5P and BODY libraries of one biological sample share `sample`; replicates of one condition share `condition`:
 
-| Column | Required | Meaning |
-|---|---|---|
-| `sample` | yes | Biological sample; its 5P and BODY libraries share it |
-| `condition` | yes | Replicates of one condition share it (≥ 2 5P libraries needed for replicable features) |
-| `library` | yes | `5P` (5′-end library) or `BODY` (gene-body library); every sample needs both |
-| `fastq_1`, `fastq_2` | `fastq_1` | Gzipped FASTQ; `fastq_2` only for paired-end |
-
-Example: `assets/samplesheet_test.csv` (nanoPARE test set: 3 flower replicates × 5P + BODY).
-
-## Adapter trimming (`--adapters`)
-
-**This differs from most nf-core pipelines.** nf-core/rnaseq and similar pipelines use Trim Galore or fastp, which detect the adapter automatically and also trim low-quality bases. rnadegradome uses cutadapt with a fixed adapter and no automatic detection, as the original nanoPARE does.
-
-Why: nanoPARE libraries are fragmented by Tn5 (Nextera kit), so the only adapter a read can reach at its 3′ end is a Tn5 adapter (Schon et al. 2018, Table S1). The adapter is known from the protocol, so there is nothing to detect.
-
-| What | Default | Change with |
-|---|---|---|
-| 3′ adapter | `nextera`: 5P read 1 both Tn5 adapters; BODY read 1 rc(Tn5.2), read 2 rc(Tn5.1) | `--adapters SEQ1,SEQ2` (trimmed from read 1 of every library) |
-| Poly-A at the 3′ end | off | `--trim_polya` |
-| Minimum read length after trimming | 16 nt | — |
-| Quality trimming | none | — |
-| 5′ end of reads | never trimmed: in 5P libraries it is the measurement | — |
-
-Set `--adapters` only for libraries made with a different chemistry (fragmentation other than Tn5). Each run uses one adapter setting for all libraries; analyse libraries with different chemistries in separate runs. The cutadapt reports are in `<outdir>/trimming/`; a low "reads with adapters" share is normal when most inserts are longer than the read.
-
-BODY reads are never trimmed at the 5′ end. In some libraries made outside the nanoPARE protocol (e.g. GenXPro), 10–16 % of BODY reads start with adapter sequence; they fail alignment and STAR reports them as "too short". This is intended: they may come from RNA 5′ ends, and in BODY they would be subtracted from the 5P signal at transcription starts.
-
-## Low-complexity filter (`--low_complexity_filter`, off)
-
-Drops low-complexity 5P reads after adapter trimming, with fastp (`--complexity_threshold`, default 30 %: the share of bases that differ from the next base). Off by default, as nanoPARE (`--icomp 0`); BODY reads are never filtered. fastp only filters here: its adapter, quality, length and poly-G trimming are switched off. Reports in `trimming/fastp/` and MultiQC.
-
-This is not nanoPARE's I-complexity, and the paper's `--icomp 0.15` has no equivalent threshold. On the nanoPARE test reads `--icomp 0.15` drops nothing while 0.20 drops 20–62 %, because I-complexity divided by read length falls as reads get longer; fastp's score does not depend on length. At 30 % fastp drops 5–59 reads per test library, mostly poly-A–like reads.
-
-## Alignment settings (`--star_preset`)
-
-| Preset | Mismatches | Intron limit | Use for |
-|---|---|---|---|
-| `nanopare` (default) | ≤ 2 and ≤ 0.05 per nt | 10,000 | Reference organisms close to the genome assembly; reproduces the original nanoPARE |
-| `divergent` | ≤ 4 and ≤ 0.1 per nt | 99.9th percentile of annotated introns, at least 10,000 | Samples that differ from the reference (wild or outbred populations, non-model species) |
-
-With `nanopare`, reads from divergent samples fail STAR's mismatch filter and are lost
-(GenXPro honeybee libraries: median 3 mismatches per 74 nt). Check STAR's
-"% of reads unmapped: too many mismatches" in MultiQC; if it is high, rerun with
-`--star_preset divergent`. Both presets keep 5P reads local (`--alignEndsType Local`,
-≥ 90 % of the read aligned) so the cap G stays soft-clipped.
-
-Paired-end 5P libraries are also aligned local. **This differs from nanoPARE**, which aligns every
-paired-end library end-to-end: the cap G then becomes a mismatch or makes the read fail, and the
-library has no cap signal (no capped features). `--nanopare_compat` keeps the original setting;
-degrseq's compat mode accepts single-end input only. BODY libraries stay end-to-end.
-Paired-end 5P has so far been checked only on synthetic pairs made from single-end test reads
-(cap signal kept with local alignment, lost end-to-end); it has not been run on real paired-end 5P data.
-
-## TSO mask (`--tso_mask_motifs`, required)
-
-5P libraries are made by template switching: an oligo (the TSO) primes the second cDNA strand at the RNA's 5′ end. The TSO can also pair inside a cDNA where the RNA has a G-rich stretch ("strand invasion"); the read then starts just after that stretch and looks like a real 5′ end. The pipeline removes 5P counts at the nucleotide after each such motif in the genome, as nanoPARE does.
-
-The motifs follow from the 3′ end of the TSO used to make the library, not from the genome, so there is no default. Give a CSV with columns `motif,mismatches`:
+`samplesheet.csv`:
 
 ```csv
-motif,mismatches
-GGG,0
-CAGG,0
-ACGGG,1
+sample,condition,library,fastq_1,fastq_2
+flower_1,flower,5P,flower_1_5P.fastq.gz,
+flower_1,flower,BODY,flower_1_BODY.fastq.gz,
+flower_2,flower,5P,flower_2_5P.fastq.gz,
+flower_2,flower,BODY,flower_2_BODY.fastq.gz,
 ```
 
-The sheet is checked when the run starts: motifs use A, C, G or T only (either case; an ambiguity code such as `N` or `R` would match nothing, since seqkit runs without `--degenerate`), each motif appears once, and `mismatches` is a whole number below the motif length.
-
-`assets/tso_mask_motifs_nanopare.csv` is nanoPARE's list for its Smart-seq2 TSO (`…GTACrGrG+G`); the test profile uses it. For another kit, ask the provider for the TSO sequence and derive the motifs from its 3′ end. The masked tracks are in `<outdir>/end_graph/masked/`.
-
-`--skip_tso_mask` turns the mask off. Use it only for libraries made without template switching (e.g. adapter-ligation PARE or degradome libraries). Reads trimmed by the sequencing facility still need the mask: strand invasion happens in the cDNA, so the false 5′ ends stay after trimming.
-
-## Cleavage sites (optional)
-
-Give both to switch on small RNA target cleavage (EndCut):
-
-| Parameter | Content |
-|---|---|
-| `--srna_fasta` | Small RNA sequences (FASTA, plain or gzipped) |
-| `--srna_table` | TSV with columns `sRNA` (names as in the FASTA), `class` (`miRNA` or `tasiRNA`), `family` |
-
-Optional annotation: `--srna_precursors`, `--validated_targets`, `--gene_aliases`.
-Target sites are predicted with GSTAr (bioconda `gstar`).
-
-Each small RNA is compared with its own shuffled versions (`--n_shuffles`, default 1000). Keep the default for real analyses: with few shuffles many small RNAs have no shuffled site to compare with, get p = 1, and real targets are missed. The `test` profile uses 10 to stay short, so it reports no significant sites; add `--n_shuffles 1000` to see miR173 → TAS1C (AT2G39675) and TAS2 (AT2G39681).
-
-## Plots (`plots/`)
-
-One set per condition; `--skip_plots` turns them off. Results are per 5P library, as in nanoPARE's EndCut: replicates are shown side by side, never summed.
-
-| Plot | Made from | Per |
-|---|---|---|
-| `<condition>.feature_classes.pdf`: 5′ end features by annotation class, capped vs noncapped (also in MultiQC) | `end_class/<condition>.{capped,noncapped}.classified.bed` | condition |
-| `<condition>.cap_fraction.pdf`: uG / 5P per feature, `--min_uug` drawn as a line | same files | condition |
-| `<condition>.significant_sites.pdf`: significant sites per small RNA, one bar per replicate (counts per class also in MultiQC) | `cleavage/<sample>.<class>.significant_sites.tsv` | condition |
-| `<sample>.<class>.volcano.pdf`: fold change vs adjusted p, significant sites labelled | `cleavage/<sample>.<class>.detected_sites.tsv` | sample and sRNA class |
-| `<sample>.<class>.w<window>.ecdf.pdf`: nanoPARE's ECDF plots (fold change, Allen score; real sites against shuffled sRNAs), one page per small RNA | `cleavage/<sample>.<class>.window_tests.tsv`, `cleavage/<sample>.<class>.shuffled_values.tsv.gz` | sample, sRNA class and window |
-
-The last three need `--srna_fasta`.
-
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| `main.nf` | Entry point; calls the `RNADEGRADOME` workflow |
-| `workflows/rnadegradome.nf` | Main workflow; one subworkflow per pipeline section |
-| `subworkflows/local/` | Pipeline sections (`PREPARE_GENOME`, `PREPROCESSING`, …) |
-| `modules/nf-core/` | Modules installed from nf-core/modules (do not edit by hand) |
-| `modules/local/` | Pipeline-specific modules |
-| `bin/` | Helper scripts on the task `PATH` |
-| `conf/base.config` | Default resources per process label |
-| `conf/modules.config` | Per-module arguments (`ext.args`) and publishing paths |
-| `conf/test.config` | Small test dataset profile |
-| `conf/cambridge.config` | Cambridge CSD3 SLURM profile (no real paths/accounts) |
-| `assets/` | Samplesheet schema and example samplesheet |
-| `docs/` | Usage, output description, figures |
-| `tests/` | nf-test pipeline tests |
-
-## Tests
+Now, you can run the pipeline using:
 
 ```bash
-nf-test test --profile=+docker
+nextflow run nf-core/rnadegradome \
+   -profile <docker/singularity/.../institute> \
+   --input samplesheet.csv \
+   --fasta genome.fa \
+   --gff annotation.gff3 \
+   --tso_mask_motifs tso_motifs.csv \
+   --outdir <OUTDIR>
 ```
 
-Runs the pipeline on the small data set in `tests/data/` (under 3 min) and compares the results with `tests/default.nf.test.snap`.
-After an intended change of the results, add `--update-snapshot` and check the differences before committing. The data set is too small to find significant cleavage sites.
+Add `--srna_fasta` and `--srna_table` to find small RNA cleavage sites. The TSO motif sheet depends on the library kit; see the [usage documentation](https://nf-co.re/rnadegradome/usage).
 
-## Naming convention (pipeline ↔ Python package)
+> [!WARNING]
+> Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
 
-Custom steps are implemented as subcommands of the `degrseq` Python package.
-Each subcommand maps 1:1 to an nf-core module and a process name:
+For more details and further functionality, please refer to the [usage documentation](https://nf-co.re/rnadegradome/usage) and the [parameter documentation](https://nf-co.re/rnadegradome/parameters).
 
-| Subcommand | Module folder | Process |
-|---|---|---|
-| `degrseq end-counts` | `modules/nf-core/degrseq/endcounts/` | `DEGRSEQ_ENDCOUNTS` |
-| `degrseq scale-factor` | `modules/nf-core/degrseq/scalefactor/` | `DEGRSEQ_SCALEFACTOR` |
-| `degrseq kde-peaks` | `modules/nf-core/degrseq/kdepeaks/` | `DEGRSEQ_KDEPEAKS` |
-| `degrseq cap-class` | `modules/nf-core/degrseq/capclass/` | `DEGRSEQ_CAPCLASS` |
-| `degrseq srna-shuffle` | `modules/nf-core/degrseq/srnashuffle/` | `DEGRSEQ_SRNASHUFFLE` |
-| `degrseq cleavage-stats` | `modules/nf-core/degrseq/cleavagestats/` | `DEGRSEQ_CLEAVAGESTATS` |
+## Pipeline output
 
-Rule: subcommand uses hyphens, module folder drops them (nf-core naming), process is `DEGRSEQ_` plus the folder name in upper case.
+To see the results of an example test run with a full size dataset refer to the [results](https://nf-co.re/rnadegradome/results) tab on the nf-core website pipeline page.
+For more details about the output files and reports, please refer to the
+[output documentation](https://nf-co.re/rnadegradome/output).
 
-## Citation
+## Credits
 
-Schon MA, Kellner MJ, Plotnikova A, Hofmann F, Nodine MD (2018). NanoPARE: parallel
-analysis of RNA 5′ ends from low-input RNA. *Genome Research* 28:1931–1942.
-doi:10.1101/gr.239202.118
+nf-core/rnadegradome was originally written by Nikolaos Vergoulidis.
+
+nanoPARE, the method it reimplements, was developed by Michael A. Schon and Michael D. Nodine (Schon et al. 2018).
+
+## Contributions and Support
+
+If you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).
+
+For further information or help, don't hesitate to get in touch on the [Slack `#rnadegradome` channel](https://nfcore.slack.com/channels/rnadegradome) (you can join with [this invite](https://nf-co.re/join/slack)).
+
+## Citations
+
+<!-- If you use nf-core/rnadegradome for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->
+
+If you use nf-core/rnadegradome, please also cite nanoPARE:
+
+> Schon MA, Kellner MJ, Plotnikova A, Hofmann F, Nodine MD (2018). NanoPARE: parallel analysis of RNA 5′ ends from low-input RNA. _Genome Research_ 28:1931–1942. doi: [10.1101/gr.239202.118](https://doi.org/10.1101/gr.239202.118)
+
+An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
+
+You can cite the `nf-core` publication as follows:
+
+> **The nf-core framework for community-curated bioinformatics pipelines.**
+>
+> Philip Ewels, Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes Alneberg, Andreas Wilm, Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.
+>
+> _Nat Biotechnol._ 2020 Feb 13. doi: [10.1038/s41587-020-0439-x](https://dx.doi.org/10.1038/s41587-020-0439-x).

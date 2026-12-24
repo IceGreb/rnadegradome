@@ -1,0 +1,9 @@
+sample,condition,library,fastq_1,fastq_2
+flower_1,flower,5P,/path/to/fastq/files/flower_1_5P.fastq.gz,
+flower_1,flower,BODY,/path/to/fastq/files/flower_1_BODY.fastq.gz,
+flower_2,flower,5P,/path/to/fastq/files/flower_2_5P.fastq.gz,
+flower_2,flower,BODY,/path/to/fastq/files/flower_2_BODY.fastq.gz,
+leaf_1,leaf,5P,/path/to/fastq/files/leaf_1_5P_R1.fastq.gz,/path/to/fastq/files/leaf_1_5P_R2.fastq.gz
+leaf_1,leaf,BODY,/path/to/fastq/files/leaf_1_BODY_R1.fastq.gz,/path/to/fastq/files/leaf_1_BODY_R2.fastq.gz
+leaf_2,leaf,5P,/path/to/fastq/files/leaf_2_5P_R1.fastq.gz,/path/to/fastq/files/leaf_2_5P_R2.fastq.gz
+leaf_2,leaf,BODY,/path/to/fastq/files/leaf_2_BODY_R1.fastq.gz,/path/to/fastq/files/leaf_2_BODY_R2.fastq.gz

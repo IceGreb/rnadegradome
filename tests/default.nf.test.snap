@@ -151,6 +151,9 @@
                     "gawk": "5.1.0",
                     "samtools": 1.21,
                     "star": "2.7.11b"
+                },
+                "Workflow": {
+                    "nf-core/rnadegradome": "v1.0.0dev"
                 }
             },
             [
@@ -350,7 +353,7 @@
                 "multiqc/multiqc_plots/.stub",
                 "multiqc/multiqc_report.html",
                 "pipeline_info",
-                "pipeline_info/rnadegradome_software_mqc_versions.yml",
+                "pipeline_info/nf_core_rnadegradome_software_mqc_versions.yml",
                 "plots",
                 "plots/feature_classes_mqc.tsv",
                 "plots/flower.feature_classes.pdf",
@@ -402,7 +405,7 @@
                 "trimming/flower_3_BODY.cutadapt.log"
             ]
         ],
-        "timestamp": "2026-12-21T19:55:49.464856755",
+        "timestamp": "2026-12-24T17:18:15.727832604",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -560,6 +563,9 @@
                     "gawk": "5.1.0",
                     "samtools": 1.21,
                     "star": "2.7.11b"
+                },
+                "Workflow": {
+                    "nf-core/rnadegradome": "v1.0.0dev"
                 }
             },
             [
@@ -911,7 +917,7 @@
                 "multiqc/multiqc_plots/svg/star_summary_table.svg",
                 "multiqc/multiqc_report.html",
                 "pipeline_info",
-                "pipeline_info/rnadegradome_software_mqc_versions.yml",
+                "pipeline_info/nf_core_rnadegradome_software_mqc_versions.yml",
                 "plots",
                 "plots/feature_classes_mqc.tsv",
                 "plots/flower.cap_fraction.pdf",
@@ -1189,7 +1195,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-21T19:54:49.449575141",
+        "timestamp": "2026-12-24T17:16:31.447042348",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
