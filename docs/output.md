@@ -138,12 +138,12 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 One set per condition; `--skip_plots` turns them off. Results are per 5P library, as in nanoPARE's EndCut: replicates are shown side by side, never summed.
 
-| Plot | Made from | Per |
-|---|---|---|
-| `<condition>.feature_classes.pdf`: 5′ end features by annotation class, capped vs noncapped (also in MultiQC) | `end_class/<condition>.{capped,noncapped}.classified.bed` | condition |
-| `<condition>.cap_fraction.pdf`: uG / 5P per feature, `--min_uug` drawn as a line | same files | condition |
-| `<condition>.significant_sites.pdf`: significant sites per small RNA, one bar per replicate (counts per class also in MultiQC) | `cleavage/<sample>.<class>.significant_sites.tsv` | condition |
-| `<sample>.<class>.volcano.pdf`: fold change vs adjusted p, significant sites labelled | `cleavage/<sample>.<class>.detected_sites.tsv` | sample and sRNA class |
+| Plot                                                                                                                                               | Made from                                                                                        | Per                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------- |
+| `<condition>.feature_classes.pdf`: 5′ end features by annotation class, capped vs noncapped (also in MultiQC)                                      | `end_class/<condition>.{capped,noncapped}.classified.bed`                                        | condition                     |
+| `<condition>.cap_fraction.pdf`: uG / 5P per feature, `--min_uug` drawn as a line                                                                   | same files                                                                                       | condition                     |
+| `<condition>.significant_sites.pdf`: significant sites per small RNA, one bar per replicate (counts per class also in MultiQC)                     | `cleavage/<sample>.<class>.significant_sites.tsv`                                                | condition                     |
+| `<sample>.<class>.volcano.pdf`: fold change vs adjusted p, significant sites labelled                                                              | `cleavage/<sample>.<class>.detected_sites.tsv`                                                   | sample and sRNA class         |
 | `<sample>.<class>.w<window>.ecdf.pdf`: nanoPARE's ECDF plots (fold change, Allen score; real sites against shuffled sRNAs), one page per small RNA | `cleavage/<sample>.<class>.window_tests.tsv`, `cleavage/<sample>.<class>.shuffled_values.tsv.gz` | sample, sRNA class and window |
 
 The last three need `--srna_fasta`.

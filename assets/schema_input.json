@@ -11,28 +11,19 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9._-]+$",
                 "errorMessage": "sample: letters, digits, '.', '_' or '-' only, no spaces",
-                "meta": [
-                    "sample"
-                ]
+                "meta": ["sample"]
             },
             "condition": {
                 "type": "string",
                 "pattern": "^[A-Za-z0-9._-]+$",
                 "errorMessage": "condition: letters, digits, '.', '_' or '-' only; replicates of one condition share it",
-                "meta": [
-                    "condition"
-                ]
+                "meta": ["condition"]
             },
             "library": {
                 "type": "string",
-                "enum": [
-                    "5P",
-                    "BODY"
-                ],
+                "enum": ["5P", "BODY"],
                 "errorMessage": "library must be 5P (5′-end library) or BODY (gene-body library)",
-                "meta": [
-                    "library"
-                ]
+                "meta": ["library"]
             },
             "fastq_1": {
                 "type": "string",
@@ -49,15 +40,7 @@
                 "errorMessage": "fastq_2 (paired-end only) must exist and end in .fq.gz or .fastq.gz"
             }
         },
-        "required": [
-            "sample",
-            "condition",
-            "library",
-            "fastq_1"
-        ]
+        "required": ["sample", "condition", "library", "fastq_1"]
     },
-    "uniqueEntries": [
-        "sample",
-        "library"
-    ]
+    "uniqueEntries": ["sample", "library"]
 }

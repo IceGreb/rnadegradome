@@ -10,7 +10,6 @@ report_section_order:
   "nf-core-rnadegradome-summary":
     order: -1002
 
-
 # DL-118
 report_header_info:
   - QC flags: "Warning colours are QC flags only; no library is excluded automatically."
