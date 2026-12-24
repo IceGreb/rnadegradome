@@ -16,6 +16,10 @@
   New params: `scale_factor_buffer`, `fraglen`, `body_strand`, `max_scale_factor`, `bandwidth`,
   `kernel_extent`, `min_length`, `min_rpm`, `min_uug`, `min_reads`. degrseq pin `0c0fc64`.
 
+### Changed (23/12)
+
+- `--tso_mask_motifs` is validated when the run starts (`assets/schema_tso_mask_motifs.json`, read by nf-schema): motifs A/C/G/T only in either case (seqkit runs without `--degenerate`, so an ambiguity code such as `N` or `R` silently masked nothing), each motif once, `mismatches` a whole number >= 0 and below the motif length. A bad sheet used to fail mid-run with a Groovy error or mask nothing.
+
 ### Changed (21/12)
 
 - The six degrseq steps use the nf-core modules (`degrseq/endcounts`, `scalefactor`, `kdepeaks`, `capclass`, `srnashuffle`, `cleavagestats`, nf-core/modules#14531, #14545, #14558, #14563, #14576, #14586) instead of local copies; processes are renamed `DEGRSEQ_ENDCOUNTS`, `DEGRSEQ_SCALEFACTOR`, `DEGRSEQ_KDEPEAKS`, `DEGRSEQ_CAPCLASS`, `DEGRSEQ_SRNASHUFFLE`, `DEGRSEQ_CLEAVAGESTATS`. `gstar` updated to the version that reads gzipped FASTA (nf-core/modules#14578, #14588).

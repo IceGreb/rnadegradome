@@ -65,6 +65,7 @@
                     "format": "file-path",
                     "exists": true,
                     "pattern": "^\\S+\\.csv$",
+                    "schema": "assets/schema_tso_mask_motifs.json",
                     "description": "CSV (motif,mismatches) of TSO strand-invasion motifs to mask, chosen for the library's template-switching oligo. Required unless --skip_tso_mask.",
                     "help_text": "The motifs follow from the 3' end of the TSO used to make the 5P library, not from the genome, so there is no default. assets/tso_mask_motifs_nanopare.csv is nanoPARE's list for its Smart-seq2 TSO (...GTACrGrG+G). See README, 'TSO mask'."
                 },

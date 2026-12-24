@@ -1,0 +1,24 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "rnadegradome TSO mask motifs",
+    "description": "One row per TSO strand-invasion motif to mask in the genome, with the mismatches seqkit locate allows.",
+    "type": "array",
+    "minItems": 1,
+    "items": {
+        "type": "object",
+        "properties": {
+            "motif": {
+                "type": "string",
+                "pattern": "^[ACGTacgt]+$",
+                "errorMessage": "motif: A, C, G or T only (either case); ambiguity codes such as N or R would match nothing"
+            },
+            "mismatches": {
+                "type": "integer",
+                "minimum": 0,
+                "errorMessage": "mismatches: a whole number >= 0"
+            }
+        },
+        "required": ["motif", "mismatches"]
+    },
+    "uniqueEntries": ["motif"]
+}

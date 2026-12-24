@@ -41,6 +41,21 @@ def versionsToYaml(rows) {
     }.join('\n') + '\n'
 }
 
+// TSO motif sheet, validated by assets/schema_tso_mask_motifs.json; returns [motif, mismatches] rows
+def parseTsoMotifs(path) {
+    def rows = samplesheetToList(path, "${projectDir}/assets/schema_tso_mask_motifs.json")
+    def loose = rows.findAll { motif, mismatches -> mismatches >= motif.length() }
+    if (loose) {
+        error("--tso_mask_motifs: mismatches must be below the motif length, or every position matches: " +
+            loose.collect { motif, mismatches -> "${motif},${mismatches}" }.join('; '))
+    }
+    def repeated = rows.countBy { motif, _mm -> motif.toUpperCase() }.findAll { _motif, n -> n > 1 }.keySet()
+    if (repeated) {
+        error("--tso_mask_motifs: motif listed more than once (case is ignored): ${repeated.sort().join(', ')}")
+    }
+    return rows
+}
+
 // Cross-row checks the schema can't express; returns [meta, [fastq(s)]] per library
 def parseSamplesheet(rows) {
     def libraries = rows.collect { meta, fq1, fq2 ->
@@ -82,6 +97,8 @@ workflow RNADEGRADOME {
             "Use --skip_tso_mask only for libraries made without template switching.")
     }
 
+    def tso_motifs = params.skip_tso_mask ? [] : parseTsoMotifs(params.tso_mask_motifs)
+
     ch_samplesheet = channel.fromList(
         parseSamplesheet(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
     )
@@ -92,7 +109,7 @@ workflow RNADEGRADOME {
         file(params.fasta, checkIfExists: true),
         file(params.gtf ?: params.gff, checkIfExists: true),
         params.star_index ? file(params.star_index, checkIfExists: true) : null,
-        params.skip_tso_mask ? [] : file(params.tso_mask_motifs, checkIfExists: true)
+        tso_motifs
     )
 
     // 1-2. Trimming, alignment, UMI dedup

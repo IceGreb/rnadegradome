@@ -94,6 +94,8 @@ CAGG,0
 ACGGG,1
 ```
 
+The sheet is checked when the run starts: motifs use A, C, G or T only (either case; an ambiguity code such as `N` or `R` would match nothing, since seqkit runs without `--degenerate`), each motif appears once, and `mismatches` is a whole number below the motif length.
+
 `assets/tso_mask_motifs_nanopare.csv` is nanoPARE's list for its Smart-seq2 TSO (`…GTACrGrG+G`); the test profile uses it. For another kit, ask the provider for the TSO sequence and derive the motifs from its 3′ end. The masked tracks are in `<outdir>/end_graph/masked/`.
 
 `--skip_tso_mask` turns the mask off. Use it only for libraries made without template switching (e.g. adapter-ligation PARE or degradome libraries). Reads trimmed by the sequencing facility still need the mask: strand invasion happens in the cDNA, so the false 5′ ends stay after trimming.

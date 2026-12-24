@@ -24,7 +24,7 @@ workflow PREPARE_GENOME {
     fasta           // file: genome FASTA, plain or .gz
     annotation      // file: GTF or GFF3, plain or .gz
     star_index      // file or null: pre-built STAR index directory
-    tso_mask_motifs // file: CSV with columns motif,mismatches; [] with --skip_tso_mask
+    tso_motifs      // list of [ motif, mismatches ], validated; [] with --skip_tso_mask
 
     main:
     // ids without .gz, so output names don't depend on the compression
@@ -58,10 +58,9 @@ workflow PREPARE_GENOME {
 
     // 3. TSO strand-invasion mask: one seqkit call per mismatch level, then merged and sorted
     ch_tso_mask = channel.empty()
-    if (tso_mask_motifs) {
-        ch_motif_groups = channel.fromPath(tso_mask_motifs)
-            .splitCsv(header: true)
-            .map { row -> [ row.mismatches as Integer, row.motif ] }
+    if (tso_motifs) {
+        ch_motif_groups = channel.fromList(tso_motifs)
+            .map { motif, mismatches -> [ mismatches, motif ] }
             .groupTuple()
         SEQKIT_LOCATE (
             ch_motif_groups.map { mm, motifs ->
