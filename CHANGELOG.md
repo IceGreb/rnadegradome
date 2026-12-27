@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release of nf-core/rnadegradome, created with the [nf-core](https://nf-co.re/) template.
 
+### Changed (27/12)
+
+- Cleavage: GSTAr runs after cap masking, by default on windows of ±`--cleavage_window_margin` nt (35) around reads in any sample, and only small RNAs with a real site carrying reads get their shuffles searched (`--gstar_targets windows`). Same results as the whole-transcriptome search on honeybee data (575 small RNAs, 6 samples; 26/12), for 1/44 of the GSTAr CPU time. `--gstar_targets transcriptome` and `--nanopare_compat` keep nanoPARE's order. New local module `CLEAVAGE_TARGETS`, nf-core `seqkit/grep`, `assets/awk/testable_shuffle_ids.awk`; `gstar_to_bed.awk` maps window coordinates back (`-v windows=1`).
+- The real small RNA set is split into GSTAr jobs too (`--gstar_chunk_size`, default 500, was 1000 for shuffled sets only): one job for 16,000 small RNAs would have run for ~400 h.
+
 ### Changed (24/12)
 
 - Moved onto the nf-core template (tools 4.2.2; `TEMPLATE` branch for template syncs; iGenomes and GPU features skipped). `main.nf` runs `PIPELINE_INITIALISATION`, the workflow, then `PIPELINE_COMPLETION`; parameter checks and samplesheet / TSO sheet parsing moved to `subworkflows/local/utils_nfcore_rnadegradome_pipeline`. The analysis steps and outputs are unchanged.

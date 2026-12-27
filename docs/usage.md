@@ -112,6 +112,10 @@ Give both to switch on small RNA target cleavage (EndCut):
 Optional annotation: `--srna_precursors`, `--validated_targets`, `--gene_aliases`.
 Target sites are predicted with GSTAr (bioconda `gstar`).
 
+**Search order (`--gstar_targets`).** GSTAr is by far the most expensive step: about 0.9 s per small RNA per Mb of target sequence, for the real set and for every shuffled set. A predicted site only counts if it carries 5P reads, so by default (`windows`) the pipeline first builds transcript windows of ±`--cleavage_window_margin` nt (default 35) around every position with reads in any sample, and GSTAr searches only those. Only small RNAs with at least one real site carrying reads (in any sample, either window) are shuffled into the GSTAr search; the others cannot give a significant site. On honeybee data (6 samples, 575 small RNAs, 100 shuffles) this gave the same window tables and statistics as the whole-transcriptome search, for 1/44 of the GSTAr CPU time. `--gstar_targets transcriptome` (and `--nanopare_compat`) keeps nanoPARE's order: every set against the whole transcriptome. The margin must exceed how far a duplex reaches from its slice site (about the small RNA length); a smaller margin loses sites without an error.
+
+**Job size (`--gstar_chunk_size`, default 500).** The real set and the shuffled sets are split into GSTAr jobs of this many queries. Keep one job within its time limit (4 h, 8 h on retry): queries × 0.9 s × Mb of targets (windows: the `window_nt` value in `cleavage/targets/cleavage_targets.windows_stats.tsv`).
+
 Each small RNA is compared with its own shuffled versions (`--n_shuffles`, default 1000). Keep the default for real analyses: with few shuffles many small RNAs have no shuffled site to compare with, get p = 1, and real targets are missed. The `test` profile uses 10 to stay short, so it reports no significant sites; add `--n_shuffles 1000` to see miR173 → TAS1C (AT2G39675) and TAS2 (AT2G39681).
 
 ## Running the pipeline

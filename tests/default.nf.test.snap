@@ -1,7 +1,7 @@
 {
     "Params: default - stub": {
         "content": [
-            112,
+            115,
             {
                 "BEDTOOLS_MERGE_EXONS": {
                     "bedtools": "2.31.1"
@@ -33,7 +33,13 @@
                 "CLASSIFY_FEATURES": {
                     "bedtools": "2.31.1"
                 },
-                "CLEAVAGE_WINDOW": {
+                "CLEAVAGE_TARGETS": {
+                    "bedtools": "2.31.1"
+                },
+                "CLEAVAGE_WINDOW_REAL": {
+                    "bedtools": "2.31.1"
+                },
+                "CLEAVAGE_WINDOW_SHUFFLED": {
                     "bedtools": "2.31.1"
                 },
                 "CUTADAPT": {
@@ -92,6 +98,9 @@
                 "GAWK_TERMINAL_EXONS": {
                     "gawk": "5.3.1"
                 },
+                "GAWK_TESTABLE": {
+                    "gawk": "5.3.1"
+                },
                 "GAWK_TSO_MINUS": {
                     "gawk": "5.3.1"
                 },
@@ -138,6 +147,9 @@
                 },
                 "SAMTOOLS_SORT_PUBLISH": {
                     "samtools": 1.25
+                },
+                "SEQKIT_GREP_TESTABLE": {
+                    "seqkit": "2.13.0"
                 },
                 "SEQKIT_LOCATE": {
                     "seqkit": "2.13.0"
@@ -200,9 +212,12 @@
                 "cleavage/flower_3_5P.tasiRNA.window_tests.tsv",
                 "cleavage/gstar",
                 "cleavage/gstar/srna.pred_sites.bed",
-                "cleavage/gstar/srna.shuffled.1.pred_sites.bed",
+                "cleavage/gstar/srna.testable.shuffled.1.pred_sites.bed",
                 "cleavage/srna_shuffle",
                 "cleavage/srna_shuffle/srna.srna-shuffle.stats.json",
+                "cleavage/targets",
+                "cleavage/targets/cleavage_targets.windows.bed",
+                "cleavage/targets/cleavage_targets.windows_stats.tsv",
                 "cleavage/windows",
                 "cleavage/windows/flower_1_5P.real.window_20.sites.tsv",
                 "cleavage/windows/flower_1_5P.real.window_50.sites.tsv",
@@ -405,7 +420,7 @@
                 "trimming/flower_3_BODY.cutadapt.log"
             ]
         ],
-        "timestamp": "2026-12-24T17:18:15.727832604",
+        "timestamp": "2026-12-27T17:11:29.612559159",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -413,7 +428,7 @@
     },
     "Params: default": {
         "content": [
-            112,
+            115,
             {
                 "BEDTOOLS_MERGE_EXONS": {
                     "bedtools": "2.31.1"
@@ -445,7 +460,13 @@
                 "CLASSIFY_FEATURES": {
                     "bedtools": "2.31.1"
                 },
-                "CLEAVAGE_WINDOW": {
+                "CLEAVAGE_TARGETS": {
+                    "bedtools": "2.31.1"
+                },
+                "CLEAVAGE_WINDOW_REAL": {
+                    "bedtools": "2.31.1"
+                },
+                "CLEAVAGE_WINDOW_SHUFFLED": {
                     "bedtools": "2.31.1"
                 },
                 "CUTADAPT": {
@@ -504,6 +525,9 @@
                 "GAWK_TERMINAL_EXONS": {
                     "gawk": "5.3.1"
                 },
+                "GAWK_TESTABLE": {
+                    "gawk": "5.3.1"
+                },
                 "GAWK_TSO_MINUS": {
                     "gawk": "5.3.1"
                 },
@@ -550,6 +574,9 @@
                 },
                 "SAMTOOLS_SORT_PUBLISH": {
                     "samtools": 1.25
+                },
+                "SEQKIT_GREP_TESTABLE": {
+                    "seqkit": "2.13.0"
                 },
                 "SEQKIT_LOCATE": {
                     "seqkit": "2.13.0"
@@ -612,9 +639,12 @@
                 "cleavage/flower_3_5P.tasiRNA.window_tests.tsv",
                 "cleavage/gstar",
                 "cleavage/gstar/srna.pred_sites.bed",
-                "cleavage/gstar/srna.shuffled.1.pred_sites.bed",
+                "cleavage/gstar/srna.testable.shuffled.1.pred_sites.bed",
                 "cleavage/srna_shuffle",
                 "cleavage/srna_shuffle/srna.srna-shuffle.stats.json",
+                "cleavage/targets",
+                "cleavage/targets/cleavage_targets.windows.bed",
+                "cleavage/targets/cleavage_targets.windows_stats.tsv",
                 "cleavage/windows",
                 "cleavage/windows/flower_1_5P.real.window_20.sites.tsv",
                 "cleavage/windows/flower_1_5P.real.window_50.sites.tsv",
@@ -1010,8 +1040,10 @@
                 "flower_3_5P.tasiRNA.significant_sites.tsv:md5,776163ce5b1bd717e2de3cb207d8514a",
                 "flower_3_5P.tasiRNA.window_tests.tsv:md5,d21e34cfcb8f9a6320471c6955e7479e",
                 "srna.pred_sites.bed:md5,ef152e1f44d71d99b800f3d5019f65c6",
-                "srna.shuffled.1.pred_sites.bed:md5,e581d660c691480bf0a2194573dd38d0",
+                "srna.testable.shuffled.1.pred_sites.bed:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "srna.srna-shuffle.stats.json:md5,8aa6716fc5312ac60f765ce2a2a9ea33",
+                "cleavage_targets.windows.bed:md5,32f7174706e5b94725449bc4a08340c3",
+                "cleavage_targets.windows_stats.tsv:md5,8b0399b46e62859d7187cef0bd3e2a61",
                 "flower_1_5P.real.window_20.sites.tsv:md5,a7b1c35eb926da474e0965f205672be8",
                 "flower_1_5P.real.window_50.sites.tsv:md5,fa633789b6f64e75136cb72fc984872d",
                 "flower_1_5P.shuffled.window_20.sites.tsv:md5,508031ba95e05e18f493f30526029435",
@@ -1195,7 +1227,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-24T17:16:31.447042348",
+        "timestamp": "2026-12-27T17:10:21.182811556",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

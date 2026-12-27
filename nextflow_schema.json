@@ -228,9 +228,24 @@
                 },
                 "gstar_chunk_size": {
                     "type": "integer",
-                    "default": 1000,
+                    "default": 500,
                     "minimum": 1,
-                    "description": "Shuffled sRNAs per GSTAr job."
+                    "description": "sRNA queries (real or shuffled) per GSTAr job.",
+                    "help_text": "GSTAr costs about 0.9 s per query per Mb of target sequence. Choose a size that keeps one job within its time limit (4 h, 8 h on retry)."
+                },
+                "gstar_targets": {
+                    "type": "string",
+                    "default": "windows",
+                    "enum": ["windows", "transcriptome"],
+                    "description": "What GSTAr searches: windows around reads (default) or the whole transcriptome (nanoPARE's order; forced by --nanopare_compat).",
+                    "help_text": "With 'windows', GSTAr runs after cap masking on transcript windows of +-cleavage_window_margin nt around every position with reads in any sample, and only sRNAs with a real site carrying reads get their shuffles searched. Sites without reads are discarded by the window step either way, so the statistics are the same as with 'transcriptome' at a fraction of the cost."
+                },
+                "cleavage_window_margin": {
+                    "type": "integer",
+                    "default": 35,
+                    "minimum": 25,
+                    "description": "Nucleotides added on each side of every position with reads to build the GSTAr windows.",
+                    "help_text": "Must exceed how far a duplex reaches from its slice site (about the sRNA length): a smaller margin loses sites without an error. The longest reach measured on honeybee data was 18 nt (21-23 nt sRNAs)."
                 }
             }
         },

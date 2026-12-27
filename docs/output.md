@@ -121,7 +121,8 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
   - `<lib>.<class>.detected_sites.tsv`: all predicted sites with a 5P signal, with statistics.
   - `<lib>.<class>.window_tests.tsv`, `<lib>.<class>.shuffled_values.tsv.gz`: per-window tests and the shuffled-sRNA null values.
   - `<lib>.cleavage-stats.stats.json`.
-  - `gstar/`: GSTAr predicted sites for the real (`srna.pred_sites.bed`) and shuffled (`srna.shuffled.<n>.pred_sites.bed`) small RNAs.
+  - `gstar/`: GSTAr predicted sites (transcript coordinates) per GSTAr job: real (`srna.pred_sites.bed`, or `srna.<n>.pred_sites.bed` when split) and shuffled (`srna.shuffled.<n>.pred_sites.bed`; `srna.testable.shuffled.<n>.pred_sites.bed` with `--gstar_targets windows`) small RNAs.
+  - `targets/` (`--gstar_targets windows`): `cleavage_targets.windows.bed`, the windows GSTAr searched, and `cleavage_targets.windows_stats.tsv` (transcripts, windows, nucleotides, margin).
   - `srna_shuffle/`: stats of the small RNA shuffling.
   - `windows/`: sites per window for real and shuffled small RNAs.
 
