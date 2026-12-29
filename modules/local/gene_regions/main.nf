@@ -24,6 +24,7 @@ process GENE_REGIONS {
     def args = task.ext.args ?: ''
     prefix   = task.ext.prefix ?: "${meta.id}"
     // chrom, gene and strand joined into one key (\\037) so bedtools merge never joins two genes
+    // no zero-length flank rows: bedtools merge widens them by 1 nt (start -1 at chromosome position 1)
     """
     awk ${args} 'BEGIN { FS = OFS = "\\t"; b = buffer + 0 }
     {
@@ -33,8 +34,8 @@ process GENE_REGIONS {
         n = split(\$7, e, ",")
         for (i = 1; i <= n; i++) { split(e[i], c, "-"); print key, c[1] - 1, c[2] }
         s = \$2 - 1 - b; if (s < 0) s = 0
-        print key, s, \$2 - 1
-        print key, \$3, \$3 + b
+        if (s < \$2 - 1) print key, s, \$2 - 1
+        if (b > 0) print key, \$3, \$3 + b
     }' ${table} \\
         | LC_ALL=C sort -T . -k1,1 -k2,2n \\
         | bedtools merge -i - \\

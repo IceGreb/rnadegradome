@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release of nf-core/rnadegradome, created with the [nf-core](https://nf-co.re/) template.
 
+### Fixed (29/12)
+
+- `GENE_REGIONS` wrote a region starting at -1 for a transcript starting at chromosome position 1 (honeybee: the first mitochondrial tRNA and one scaffold rRNA), and `degrseq scale-factor` stopped on it. Zero-length flank rows are no longer passed to `bedtools merge`, which widened them by 1 nt; with `--scale_factor_buffer 0` this had made every gene region 1 nt wider on each side. With the default buffer (100) only regions at a chromosome start change.
+
 ### Changed (27/12)
 
 - Cleavage: GSTAr runs after cap masking, by default on windows of ±`--cleavage_window_margin` nt (35) around reads in any sample, and only small RNAs with a real site carrying reads get their shuffles searched (`--gstar_targets windows`). Same results as the whole-transcriptome search on honeybee data (575 small RNAs, 6 samples; 26/12), for 1/44 of the GSTAr CPU time. `--gstar_targets transcriptome` and `--nanopare_compat` keep nanoPARE's order. New local module `CLEAVAGE_TARGETS`, nf-core `seqkit/grep`, `assets/awk/testable_shuffle_ids.awk`; `gstar_to_bed.awk` maps window coordinates back (`-v windows=1`).
